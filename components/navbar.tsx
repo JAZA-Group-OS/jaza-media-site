@@ -4,7 +4,7 @@ import { MobileMenu } from "@/components/mobile-menu";
 import { NavLinks } from "@/components/nav-links";
 import { NAV_LINKS } from "@/lib/site-nav";
 
-export function Navbar({ centered = false }: { centered?: boolean }) {
+export function Navbar({ centered = false, hideActions = false }: { centered?: boolean; hideActions?: boolean }) {
   const links = NAV_LINKS.filter((l) => l.href !== "/partner-with-us");
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
@@ -31,7 +31,7 @@ export function Navbar({ centered = false }: { centered?: boolean }) {
           </nav>
         )}
         <div className="flex items-center gap-3">
-          {!centered ? (
+          {!centered && !hideActions ? (
             <Link
               href="/book-a-call"
               className="hidden rounded-full border border-white/70 px-5 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-ink md:inline-flex"
@@ -39,7 +39,7 @@ export function Navbar({ centered = false }: { centered?: boolean }) {
               Book a call
             </Link>
           ) : null}
-          {!centered ? (
+          {!centered && !hideActions ? (
             <Link
               href="/partner-with-us"
               className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:bg-white hover:text-ink md:inline-flex"

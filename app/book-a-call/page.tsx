@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function BookACallPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <Navbar />
+      <Navbar hideActions />
       <main className="flex-1 overflow-hidden bg-[#f6f3ee] bg-[url(/images/book-bg.webp)] bg-[length:100%_auto] bg-top bg-no-repeat px-4 py-10 text-ink max-md:bg-[length:220%_auto] md:py-14">
         <div className="mx-auto max-w-6xl">
           <BookACallFlow />
