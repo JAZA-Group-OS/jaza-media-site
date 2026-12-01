@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, Crown, ImagePlus, Loader2, ShieldCheck, Users, X, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, Crown, ImagePlus, Loader2, Minus, ShieldCheck, Users, X, Zap } from 'lucide-react';
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 
@@ -175,79 +175,90 @@ export function BookACallFlow() {
           <span aria-hidden className="mt-3 block h-1.5 w-16 rounded-full bg-gold" />
         </div>
 
-        <div className="relative mx-auto mt-6 grid max-w-4xl gap-4 text-left sm:grid-cols-2 md:gap-6 lg:mt-[3vh]">
-          {(
-            [
-              {
-                id: 'sales',
-                Icon: Users,
-                tag: 'Complimentary · 30 min',
-                title: 'Book with our Sales Team',
-                body: 'Get quick answers, explore your options, and find a time that works for your schedule.',
-                points: ['Tailored to your goals', 'Google Meet invite by email'],
-              },
-              {
-                id: 'ceo',
-                Icon: Crown,
-                tag: 'Premium',
-                title: 'Book with our CEO',
-                body: 'A one-on-one strategy session with our CEO. Secure your slot via GCash, then pick a time.',
-                points: ['Direct access to the CEO', 'Priority scheduling'],
-              },
-            ] as const
-          ).map(({ id, Icon, tag, title, body, points }) => {
-            const dark = id === 'ceo';
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => {
-                  setPath(id);
-                  setStep(0);
-                  setError(null);
-                }}
-                className={`group relative flex flex-col overflow-hidden rounded-[22px] p-5 transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 md:p-7 [@media(max-height:760px)]:md:p-5 ${
-                  dark
-                    ? 'bg-[#141414] text-white shadow-[0_40px_80px_-40px_rgba(0,0,0,0.7)]'
-                    : 'border border-black/[0.06] bg-white text-ink shadow-[0_30px_60px_-35px_rgba(0,0,0,0.25)]'
-                }`}
-              >
-                {/* yellow corner swoosh */}
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute right-0 bottom-0 h-24 w-20 bg-[linear-gradient(135deg,#ffd84d,#e9b10f)] [clip-path:polygon(100%_0,100%_100%,0_100%,35%_85%,75%_55%)]"
-                />
-                <span
-                  aria-hidden
-                  className="pointer-events-none absolute right-0 bottom-0 h-16 w-28 bg-gold/45 [clip-path:polygon(100%_20%,100%_100%,0_100%,55%_75%)]"
-                />
-                <span className="relative flex items-center justify-center gap-4">
-                  <span className={`grid size-11 shrink-0 place-items-center rounded-full ${dark ? 'bg-gold/15 text-gold' : 'bg-gold/20 text-gold-deep'}`}>
-                    <Icon className="size-5" strokeWidth={1.75} />
-                  </span>
-                  <span className={`text-[11px] font-semibold tracking-[0.24em] uppercase ${dark ? 'text-gold' : 'text-gold-deep'}`}>{tag}</span>
+        <div className="relative mx-auto mt-6 grid max-w-4xl items-center gap-5 text-left sm:grid-cols-2 md:gap-7 lg:mt-[3vh]">
+          {/* Sales team: plain, flat, no frills */}
+          <button
+            type="button"
+            onClick={() => {
+              setPath('sales');
+              setStep(0);
+              setError(null);
+            }}
+            className="group relative flex flex-col rounded-[18px] border border-black/10 bg-white/80 p-5 text-ink transition duration-300 hover:border-black/20 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 md:p-6 [@media(max-height:760px)]:md:p-5"
+          >
+            <span className="flex items-center justify-center gap-3">
+              <span className="grid size-9 place-items-center rounded-full bg-black/[0.05] text-black/45">
+                <Users className="size-4" strokeWidth={1.75} />
+              </span>
+              <span className="text-[11px] font-medium tracking-[0.2em] text-black/45 uppercase">Free · 30 min</span>
+            </span>
+            <span className="mt-4 text-center font-display text-[22px] leading-tight font-bold text-black/85 md:text-[24px]">Book with our Sales Team</span>
+            <span className="mt-2 text-center text-[14px] leading-relaxed text-black/55">
+              Answer five quick questions. If it&rsquo;s a fit, pick a time with our team.
+            </span>
+            <span className="mt-4 space-y-2 border-t border-black/[0.07] pt-4 [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:pt-3">
+              {['Talk to a member of our team', 'Google Meet invite by email'].map((pt) => (
+                <span key={pt} className="flex items-center gap-3 text-[14px] text-black/65">
+                  <Check className="size-4 text-black/35" strokeWidth={2} />
+                  {pt}
                 </span>
-                <span className="relative mt-4 text-center font-display text-[24px] leading-tight font-bold md:text-[27px]">{title}</span>
-                <span className={`relative mt-2 text-center text-[14px] leading-relaxed md:text-[15px] ${dark ? 'text-white/70' : 'text-black/60'}`}>{body}</span>
-                <span className={`relative mt-4 space-y-2 border-t pt-4 [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:pt-3 ${dark ? 'border-white/10' : 'border-black/[0.07]'}`}>
-                  {points.map((pt) => (
-                    <span key={pt} className={`flex items-center gap-3 text-[14px] md:text-[15px] ${dark ? 'text-white/90' : 'text-ink'}`}>
-                      <Check className="size-4 text-gold" strokeWidth={2.25} />
-                      {pt}
+              ))}
+              <span className="flex items-center gap-3 text-[14px] text-black/40">
+                <Minus className="size-4 text-black/30" strokeWidth={2} />
+                Call depends on your answers
+              </span>
+              <span className="flex items-center gap-3 text-[14px] text-black/40">
+                <Minus className="size-4 text-black/30" strokeWidth={2} />
+                Standard scheduling
+              </span>
+            </span>
+            <span className="mx-auto mt-5 inline-flex w-[88%] items-center justify-center gap-2 rounded-full border border-black/25 px-6 py-3 text-[14px] font-medium text-black/75 transition group-hover:border-black group-hover:text-black [@media(max-height:760px)]:mt-4">
+              Continue free
+              <ArrowRight className="size-4" />
+            </span>
+          </button>
+
+          {/* CEO: elevated, gold-framed */}
+          <div className="relative rounded-[26px] bg-[linear-gradient(135deg,#ffe27a,#c9971a_35%,#5a430c_60%,#ffd84d)] p-[1.5px] shadow-[0_50px_90px_-35px_rgba(0,0,0,0.75),0_0_60px_-20px_rgba(255,202,38,0.45)] sm:scale-[1.04]">
+            <button
+              type="button"
+              onClick={() => {
+                setPath('ceo');
+                setStep(0);
+                setError(null);
+              }}
+              className="group relative flex w-full flex-col overflow-hidden rounded-[25px] bg-[radial-gradient(120%_80%_at_50%_0%,#2a2414_0%,#121212_55%,#0b0b0b_100%)] p-6 text-white transition duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 md:p-8 [@media(max-height:760px)]:md:p-6"
+            >
+              <span aria-hidden className="absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-gold to-transparent" />
+              <span aria-hidden className="pointer-events-none absolute -top-24 left-1/2 size-56 -translate-x-1/2 rounded-full bg-gold/20 blur-3xl" />
+              <span className="relative flex items-center justify-center gap-3">
+                <span className="grid size-12 place-items-center rounded-full bg-[linear-gradient(135deg,#ffe27a,#c9971a)] text-ink shadow-[0_8px_24px_-8px_rgba(255,202,38,0.7)]">
+                  <Crown className="size-5" strokeWidth={2} fill="currentColor" />
+                </span>
+                <span className="bg-[linear-gradient(90deg,#ffe27a,#c9971a)] bg-clip-text text-[13px] font-semibold tracking-[0.2em] text-transparent uppercase">
+                  {GCASH.amount} · One-on-one
+                </span>
+              </span>
+              <span className="relative mt-4 text-center font-display text-[26px] leading-tight font-bold md:text-[30px]">Book with our CEO</span>
+              <span className="relative mt-2 text-center text-[14px] leading-relaxed text-white/70 md:text-[15px]">
+                A private strategy session with our CEO. Secure your slot via GCash, then pick a time.
+              </span>
+              <span className="relative mt-4 space-y-2 border-t border-gold/20 pt-4 [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:pt-3">
+                {['Direct access to the CEO', 'Guaranteed session, no screening', 'Priority scheduling', 'Personal strategy for your business'].map((pt) => (
+                  <span key={pt} className="flex items-center gap-3 text-[14px] text-white/90 md:text-[15px]">
+                    <span className="grid size-5 place-items-center rounded-full bg-gold text-ink">
+                      <Check className="size-3" strokeWidth={3} />
                     </span>
-                  ))}
-                </span>
-                <span
-                  className={`relative mx-auto mt-5 inline-flex w-[88%] items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold md:mt-6 [@media(max-height:760px)]:mt-4 transition duration-300 ${
-                    dark ? 'bg-gold text-ink group-hover:bg-[#ffd84d]' : 'bg-ink text-white group-hover:bg-black'
-                  }`}
-                >
-                  Book Now
-                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </span>
-              </button>
-            );
-          })}
+                    {pt}
+                  </span>
+                ))}
+              </span>
+              <span className="relative mx-auto mt-6 inline-flex w-[90%] items-center justify-center gap-2 rounded-full bg-[linear-gradient(180deg,#ffe27a,#ffca26_45%,#e0a910)] px-6 py-3.5 text-[15px] font-bold text-ink shadow-[0_14px_30px_-12px_rgba(255,202,38,0.8)] transition group-hover:brightness-105 [@media(max-height:760px)]:mt-4">
+                Book Now
+                <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </button>
+          </div>
         </div>
 
         <div className="relative mx-auto mt-14 hidden max-w-5xl gap-6 sm:grid sm:grid-cols-3 sm:divide-x sm:divide-black/10 lg:mt-[9vh] [@media(max-height:760px)]:sm:hidden">
