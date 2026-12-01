@@ -213,7 +213,7 @@ export function BookACallFlow() {
               </span>
             </span>
             <span className="mx-auto mt-5 inline-flex w-[88%] items-center justify-center gap-2 rounded-full border border-black/25 px-6 py-3 text-[14px] font-medium text-black/75 transition group-hover:border-black group-hover:text-black [@media(max-height:760px)]:mt-4">
-              Continue free
+              Continue
               <ArrowRight className="size-4" />
             </span>
           </button>
