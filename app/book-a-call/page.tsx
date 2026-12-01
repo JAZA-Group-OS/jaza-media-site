@@ -15,9 +15,9 @@ export const metadata: Metadata = {
 export default function BookACallPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <Navbar centered />
-      <main className="flex-1 bg-[#f8f6f1] px-4 py-8 text-ink md:py-10">
-        <div className="mx-auto max-w-5xl">
+      <Navbar />
+      <main className="flex-1 overflow-hidden bg-[#f6f5f2] px-4 py-10 text-ink md:py-14">
+        <div className="mx-auto max-w-6xl">
           <BookACallFlow />
         </div>
       </main>
