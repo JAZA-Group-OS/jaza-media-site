@@ -19,6 +19,10 @@ const Schema = z.discriminatedUnion('path', [
   z.object({
     path: z.literal('ceo'),
     paymentRef: z.string().trim().min(6, 'Enter the GCash reference number').max(40),
+    paymentProof: z
+      .string()
+      .regex(/^data:image\/(jpeg|png|webp);base64,/, 'Upload your payment screenshot')
+      .max(4_000_000, 'Screenshot is too large'),
     ...Contact,
   }),
   z.object({
@@ -52,9 +56,16 @@ export async function POST(request: Request) {
 
   // Book with CEO: paid by GCash — goes straight to the CEO calendar (payment checked by admin).
   if (a.path === 'ceo') {
+    const [, mime, b64] = a.paymentProof.match(/^data:(image\/\w+);base64,(.+)$/) ?? [];
+    const proofPath = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg'}`;
+    const up = await db().storage.from('payment-proofs').upload(proofPath, Buffer.from(b64 ?? '', 'base64'), { contentType: mime, upsert: false });
+    if (up.error) {
+      console.error('[api/book-a-call] proof upload failed', up.error.message);
+      return NextResponse.json({ error: 'Could not upload the screenshot. Please try again.' }, { status: 500 });
+    }
     const { data, error } = await db()
       .from('booking_leads')
-      .insert({ ...contact, path: 'ceo', payment_ref: a.paymentRef, score: 0, tier: 'ceo' })
+      .insert({ ...contact, path: 'ceo', payment_ref: a.paymentRef, payment_proof: proofPath, score: 0, tier: 'ceo' })
       .select('id')
       .single();
     if (error) {

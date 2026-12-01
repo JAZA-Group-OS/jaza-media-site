@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, ArrowRight, Check, Copy, Crown, Loader2, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Copy, Crown, ImagePlus, Loader2, ShieldCheck, Users, X } from 'lucide-react';
 import Image from 'next/image';
 import { useState, type FormEvent } from 'react';
 
@@ -26,6 +26,8 @@ const LABEL = 'mb-1.5 block text-[11px] font-medium tracking-[0.2em] text-black/
 export function BookACallFlow() {
   const [path, setPath] = useState<'ceo' | 'sales' | null>(null);
   const [paymentRef, setPaymentRef] = useState('');
+  const [proof, setProof] = useState<string | null>(null);
+  const [proofBusy, setProofBusy] = useState(false);
   const [copied, setCopied] = useState(false);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<LeadAnswers>>({});
@@ -45,11 +47,43 @@ export function BookACallFlow() {
     setError(null);
     setFieldErrors({});
     if (q && !answers[q.key]) return setError('Pick one to continue.');
+    if (onPayment && !proof) {
+      setFieldErrors({ proof: 'Upload your payment screenshot' });
+      return setError('Upload a screenshot of your GCash payment to continue.');
+    }
     if (onPayment && paymentRef.trim().length < 6) {
       setFieldErrors({ paymentRef: 'Enter the GCash reference number' });
       return setError('Enter your GCash reference number to continue.');
     }
     setStep((s) => s + 1);
+  }
+
+  // Shrink the screenshot in the browser (max 1600px JPEG) so the upload stays small.
+  async function pickProof(file: File | undefined) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return setFieldErrors({ proof: 'Choose an image file' });
+    setProofBusy(true);
+    setFieldErrors({});
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await new Promise<HTMLImageElement>((ok, bad) => {
+        const i = new window.Image();
+        i.onload = () => ok(i);
+        i.onerror = bad;
+        i.src = url;
+      });
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      setProof(c.toDataURL('image/jpeg', 0.85));
+    } catch {
+      setFieldErrors({ proof: 'Could not read that image. Try another.' });
+    } finally {
+      setProofBusy(false);
+    }
   }
 
   function back() {
@@ -69,7 +103,7 @@ export function BookACallFlow() {
       const res = await fetch('/api/book-a-call', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ path, ...(path === 'ceo' ? { paymentRef } : answers), ...contact, _hp: String(new FormData(e.currentTarget).get('_hp') ?? '') }),
+        body: JSON.stringify({ path, ...(path === 'ceo' ? { paymentRef, paymentProof: proof } : answers), ...contact, _hp: String(new FormData(e.currentTarget).get('_hp') ?? '') }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -269,7 +303,7 @@ export function BookACallFlow() {
                     </div>
                   </dl>
                   <ol className="mt-3 space-y-1.5 text-[13px] text-black/60">
-                    {['Scan the QR or send to the number', 'Pay the exact amount', 'Enter your reference number below'].map((t, i) => (
+                    {['Scan the QR or send to the number', 'Pay the exact amount', 'Upload the receipt and enter the reference'].map((t, i) => (
                       <li key={t} className="flex items-center gap-3">
                         <span className="grid size-5 shrink-0 place-items-center rounded-full bg-ink text-[10px] font-semibold text-white">{i + 1}</span>
                         {t}
@@ -277,6 +311,35 @@ export function BookACallFlow() {
                     ))}
                   </ol>
                 </div>
+              </div>
+
+              <div className="mt-4">
+                <span className={LABEL}>Payment screenshot</span>
+                {proof ? (
+                  <div className="relative flex items-center gap-4 rounded-2xl border border-black/10 bg-[#f7f5ef] p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={proof} alt="Payment screenshot" className="h-20 w-auto rounded-lg border border-black/10 object-contain" />
+                    <span className="flex items-center gap-1.5 text-[13px] text-black/70">
+                      <Check className="size-4 text-gold-deep" strokeWidth={2} /> Screenshot added
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setProof(null)}
+                      aria-label="Remove screenshot"
+                      className="ml-auto grid size-8 place-items-center rounded-full border border-black/10 bg-white text-black/55 transition hover:text-black"
+                    >
+                      <X className="size-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-black/20 bg-[#f7f5ef] px-4 py-6 text-center transition hover:border-gold">
+                    {proofBusy ? <Loader2 className="size-5 animate-spin text-gold-deep" /> : <ImagePlus className="size-5 text-gold-deep" strokeWidth={1.75} />}
+                    <span className="text-[13px] font-medium text-black/75">Upload your GCash receipt</span>
+                    <span className="text-[11px] text-black/45">PNG or JPG screenshot</span>
+                    <input type="file" accept="image/*" className="sr-only" onChange={(e) => pickProof(e.target.files?.[0])} />
+                  </label>
+                )}
+                {fieldErrors.proof ? <span className="mt-1 block text-xs text-red-600">{fieldErrors.proof}</span> : null}
               </div>
 
               <label className="mt-4 block">
