@@ -6,6 +6,7 @@ import {
   Bot,
   Briefcase,
   CalendarDays,
+  Crown,
   ExternalLink,
   FileBox,
   LayoutDashboard,
@@ -29,6 +30,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
     items: [
       { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
       { id: 'bookings', label: 'Discovery Calls', icon: CalendarDays },
+      { id: 'premium', label: 'Premium Clients', icon: Crown },
     ],
   },
   {

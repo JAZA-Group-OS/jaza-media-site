@@ -8,6 +8,7 @@ import AdminSessionProvider from '@/components/admin-session-provider';
 import AdminNavigation, { NAV_GROUPS } from '@/components/admin/admin-navigation';
 import { useAdminTheme } from '@/components/admin/admin-theme';
 import BookingManager from '@/components/admin/booking-manager';
+import CeoPayments from '@/components/admin/ceo-payments';
 import CareerApplicationsManager from '@/components/admin/career-applications-manager';
 import CourseRequestsManager from '@/components/admin/course-requests-manager';
 import DashboardOverview from '@/components/admin/dashboard-overview';
@@ -28,11 +29,13 @@ export type DashboardTab =
   | 'course-marketing-templates'
   | 'support'
   | 'ai-agent'
-  | 'bookings';
+  | 'bookings'
+  | 'premium';
 
 const PAGE: Record<DashboardTab, { title: string; description: string }> = {
   overview: { title: 'Dashboard', description: 'Activity across leads, applications, courses and calls.' },
   bookings: { title: 'Discovery Calls', description: 'Upcoming calls, your calendar connection and availability.' },
+  premium: { title: 'Premium Clients', description: 'Clients who paid for a CEO session via GCash.' },
   leads: { title: 'Partner Leads', description: 'Inquiries from the Partner With Us form.' },
   applications: { title: 'Career Applications', description: 'Candidates who applied through the careers page.' },
   'course-rule-of-10x': { title: 'Rule of 10X', description: 'Course access requests.' },
@@ -173,6 +176,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
             {activeTab === 'support' && <SupportDesk ai={ai} />}
             {activeTab === 'ai-agent' && <AiAgent fallbackAi={ai} />}
             {activeTab === 'bookings' && <BookingManager />}
+            {activeTab === 'premium' && <CeoPayments />}
           </main>
         </div>
       </div>
