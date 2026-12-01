@@ -37,6 +37,7 @@ export type Booking = {
   lead_id: string | null;
   google_event_id: string | null;
   meet_url: string | null;
+  platform: string | null;
   reminder_24h_sent_at: string | null;
   reminder_1h_sent_at: string | null;
   created_at: string;

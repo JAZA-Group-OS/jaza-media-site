@@ -17,6 +17,7 @@ import {
   TrendingUp,
   X,
   type LucideIcon,
+  Link2,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect } from 'react';
@@ -31,6 +32,7 @@ export const NAV_GROUPS: { title: string; items: Item[] }[] = [
       { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
       { id: 'bookings', label: 'Discovery Calls', icon: CalendarDays },
       { id: 'premium', label: 'Premium Clients', icon: Crown },
+      { id: 'links', label: 'Meeting Links', icon: Link2 },
     ],
   },
   {

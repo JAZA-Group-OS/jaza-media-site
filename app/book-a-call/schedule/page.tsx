@@ -3,7 +3,7 @@ import { Clock, ShieldX } from "lucide-react";
 
 import { CopyrightBar } from "@/components/copyright-bar";
 import { Navbar } from "@/components/navbar";
-import { BookingCalendar } from "@/components/partner/booking-calendar";
+import { ScheduleWithPlatform } from "@/components/book-a-call/schedule-with-platform";
 import { db } from "@/lib/booking/core";
 
 export const metadata: Metadata = {
@@ -52,10 +52,10 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         <div className="text-center">
           <p className="text-[11px] font-semibold tracking-[0.3em] text-gold-deep uppercase">Payment confirmed</p>
           <h1 className="mt-3 font-display text-3xl font-bold md:text-4xl">Book your session with our CEO</h1>
-          <p className="mx-auto mt-3 max-w-lg text-[16px] text-black/60">Pick a time below. The Google Meet link goes straight to your inbox.</p>
+          <p className="mx-auto mt-3 max-w-lg text-[16px] text-black/60">Choose Google Meet or Zoom, then pick a time. The meeting link goes straight to your inbox.</p>
         </div>
-        <div className="booking-light mt-10">
-          <BookingCalendar mode="book" leadId={lead.id} prefill={{ fullName: lead.full_name, email: lead.email, phone: lead.phone ?? "" }} />
+        <div className="mt-10">
+          <ScheduleWithPlatform leadId={lead.id} prefill={{ fullName: lead.full_name, email: lead.email, phone: lead.phone ?? "" }} />
         </div>
       </div>
     );

@@ -33,7 +33,7 @@ function longDate(key: string) {
 }
 
 type Props =
-  | { mode: 'book'; leadId?: string; prefill?: BookingPrefill }
+  | { mode: 'book'; leadId?: string; prefill?: BookingPrefill; platform?: string | null }
   | { mode: 'reschedule'; token: string; onDone: (start: string) => void };
 
 export function BookingCalendar(props: Props) {
@@ -112,6 +112,7 @@ export function BookingCalendar(props: Props) {
           description: String(fd.get('description') ?? '') || null,
           timezone: tz,
           leadId: props.mode === 'book' ? (props.leadId ?? null) : null,
+          platform: props.mode === 'book' ? (props.platform ?? null) : null,
           _hp: String(fd.get('_hp') ?? ''),
         }),
       });

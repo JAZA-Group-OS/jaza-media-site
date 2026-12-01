@@ -17,6 +17,7 @@ const Schema = z.object({
   description: z.string().trim().max(1000).optional().nullable(),
   timezone: z.string().max(64).optional().nullable(),
   leadId: z.string().uuid().optional().nullable(),
+  platform: z.enum(['google_meet', 'zoom', 'other']).optional().nullable(),
   _hp: z.string().optional(),
 });
 

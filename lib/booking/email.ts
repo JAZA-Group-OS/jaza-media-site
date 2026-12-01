@@ -48,6 +48,10 @@ function minutesBetween(a: string, b: string) {
   return Math.round((Date.parse(b) - Date.parse(a)) / 60_000);
 }
 
+function platformName(b: Pick<Booking, 'platform'>) {
+  return b.platform === 'zoom' ? 'Zoom' : b.platform === 'other' ? 'Online meeting' : 'Google Meet';
+}
+
 function firstName(full: string) {
   return full.trim().split(/\s+/)[0] || full;
 }
@@ -67,7 +71,7 @@ function calendarLinks(b: Booking) {
     text: title,
     dates: `${gDate(b.start_at)}/${gDate(b.end_at)}`,
     details,
-    location: b.meet_url ?? 'Google Meet',
+    location: b.meet_url ?? platformName(b),
   })}`;
   const outlook = `https://outlook.live.com/calendar/0/deeplink/compose?${new URLSearchParams({
     path: '/calendar/action/compose',
@@ -76,7 +80,7 @@ function calendarLinks(b: Booking) {
     startdt: new Date(b.start_at).toISOString(),
     enddt: new Date(b.end_at).toISOString(),
     body: details,
-    location: b.meet_url ?? 'Google Meet',
+    location: b.meet_url ?? platformName(b),
   })}`;
   const ics = `${base}/api/booking/ics?token=${encodeURIComponent(b.manage_token)}`;
   return { google, outlook, ics };
@@ -100,7 +104,7 @@ export function buildIcs(b: Booking, s: BookingSettings, method: 'REQUEST' | 'CA
     `DTEND:${icsDate(b.end_at)}`,
     `SUMMARY:JAZA Media — ${MEETING}`,
     `DESCRIPTION:${b.meet_url ? `Join: ${b.meet_url}\\n` : ''}Manage: ${getSiteBaseUrl()}/partner-with-us/manage?token=${b.manage_token}`,
-    b.meet_url ? `LOCATION:${b.meet_url}` : 'LOCATION:Google Meet',
+    b.meet_url ? `LOCATION:${b.meet_url}` : `LOCATION:${platformName(b)}`,
     `ORGANIZER;CN=JAZA Media:mailto:${host}`,
     `ATTENDEE;CN=${b.full_name.replace(/[;,]/g, ' ')};RSVP=TRUE:mailto:${b.email}`,
     `STATUS:${method === 'CANCEL' ? 'CANCELLED' : 'CONFIRMED'}`,
@@ -252,10 +256,10 @@ function renderInvitee(kind: Kind, b: Booking, tz: string) {
 
   const meetLine =
     !cancelled && b.meet_url
-      ? `<div class="d-ink" style="margin-top:8px;font-size:13px;color:#141414;">Google Meet · <a class="d-link" href="${esc(b.meet_url)}" style="color:#8a6400;">${esc(b.meet_url.replace(/^https?:\/\//, ''))}</a></div>`
+      ? `<div class="d-ink" style="margin-top:8px;font-size:13px;color:#141414;">${platformName(b)} · <a class="d-link" href="${esc(b.meet_url)}" style="color:#8a6400;">${esc(b.meet_url.replace(/^https?:\/\//, ''))}</a></div>`
       : cancelled
         ? `<div style="margin-top:6px;font-size:13px;color:#A23A2C;" class="d-bad">Cancelled on ${esc(stamp(new Date().toISOString(), tz))}</div>`
-        : `<div class="d-mute" style="margin-top:8px;font-size:13px;color:#6b6760;">Google Meet — link coming by email</div>`;
+        : `<div class="d-mute" style="margin-top:8px;font-size:13px;color:#6b6760;">${platformName(b)} — link coming by email</div>`;
 
   const details: [string, string][] = [['Booked by', esc(b.full_name)]];
   if (b.company) details.push(['Company', esc(b.company)]);
@@ -269,7 +273,7 @@ function renderInvitee(kind: Kind, b: Booking, tz: string) {
   const cta = cancelled
     ? button(`${base}/partner-with-us/book`, 'Book a new time')
     : b.meet_url
-      ? button(b.meet_url, 'Join Google Meet')
+      ? button(b.meet_url, `Join ${platformName(b)}`)
       : button(manage, 'View my booking');
 
   const calRow = cancelled
@@ -314,7 +318,7 @@ ${prep}
     c.intro.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'"),
     '',
     `When: ${formatWhen(b.start_at, tz)} (${minutesBetween(b.start_at, b.end_at)} min)`,
-    !cancelled && b.meet_url ? `Google Meet: ${b.meet_url}` : '',
+    !cancelled && b.meet_url ? `${platformName(b)}: ${b.meet_url}` : '',
     `Booked by: ${b.full_name}${b.company ? ` (${b.company})` : ''}`,
     `Reference: ${bookingRef(b)}`,
     `Booked on: ${stamp(b.created_at, tz)}`,
@@ -551,7 +555,7 @@ export async function emailCeoPaymentConfirmed(l: CeoPaymentLead) {
   const inner = `${logoRow({ label: 'PAYMENT CONFIRMED', tone: 'ok' })}
 <div style="padding:24px 32px 32px;">
   <h1 class="d-ink" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;color:#141414;">You're all set, ${esc(firstName(l.full_name))}.</h1>
-  <p class="d-mute" style="margin:14px 0 22px;font-size:15px;line-height:1.7;color:#4a4740;">Your payment is confirmed. Pick a time for your strategy session with our CEO. The Google Meet link goes straight to your inbox.</p>
+  <p class="d-mute" style="margin:14px 0 22px;font-size:15px;line-height:1.7;color:#4a4740;">Your payment is confirmed. Choose Google Meet or Zoom, then pick a time for your strategy session with our CEO. The meeting link goes straight to your inbox.</p>
   ${button(link, 'Pick your time')}
 </div>`;
   const text = `You're all set, ${firstName(l.full_name)}.\n\nYour payment is confirmed. Pick a time for your session with our CEO:\n${link}\n\n— JAZA Media`;

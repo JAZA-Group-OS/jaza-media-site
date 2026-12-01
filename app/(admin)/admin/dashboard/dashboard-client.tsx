@@ -9,6 +9,7 @@ import AdminNavigation, { NAV_GROUPS } from '@/components/admin/admin-navigation
 import { useAdminTheme } from '@/components/admin/admin-theme';
 import BookingManager from '@/components/admin/booking-manager';
 import CeoPayments from '@/components/admin/ceo-payments';
+import MeetingLinksManager from '@/components/admin/meeting-links-manager';
 import CareerApplicationsManager from '@/components/admin/career-applications-manager';
 import CourseRequestsManager from '@/components/admin/course-requests-manager';
 import DashboardOverview from '@/components/admin/dashboard-overview';
@@ -30,12 +31,14 @@ export type DashboardTab =
   | 'support'
   | 'ai-agent'
   | 'bookings'
-  | 'premium';
+  | 'premium'
+  | 'links';
 
 const PAGE: Record<DashboardTab, { title: string; description: string }> = {
   overview: { title: 'Dashboard', description: 'Activity across leads, applications, courses and calls.' },
   bookings: { title: 'Discovery Calls', description: 'Upcoming calls, your calendar connection and availability.' },
   premium: { title: 'Premium Clients', description: 'Clients who paid for a CEO session via GCash.' },
+  links: { title: 'Meeting Links', description: 'Zoom, Google Meet and other links clients choose from when they book.' },
   leads: { title: 'Partner Leads', description: 'Inquiries from the Partner With Us form.' },
   applications: { title: 'Career Applications', description: 'Candidates who applied through the careers page.' },
   'course-rule-of-10x': { title: 'Rule of 10X', description: 'Course access requests.' },
@@ -177,6 +180,7 @@ export default function AdminDashboardClient({ initialTab = 'overview' }: { init
             {activeTab === 'ai-agent' && <AiAgent fallbackAi={ai} />}
             {activeTab === 'bookings' && <BookingManager />}
             {activeTab === 'premium' && <CeoPayments />}
+            {activeTab === 'links' && <MeetingLinksManager />}
           </main>
         </div>
       </div>

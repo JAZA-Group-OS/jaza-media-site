@@ -10,6 +10,7 @@ import {
   googleMoveEvent,
   newToken,
 } from './core';
+import { linkFor } from './meeting-links';
 import { emailHost, emailInvitee } from './email';
 
 export type ActionResult = { ok: true; booking: Booking } | { ok: false; status: number; error: string };
@@ -26,6 +27,7 @@ export async function createBooking(input: {
   timezone?: string | null;
   calendarId?: number;
   leadId?: string | null;
+  platform?: string | null;
 }): Promise<ActionResult> {
   const s = await getSettings(input.calendarId ?? 1);
   const start = new Date(input.start).toISOString();
@@ -47,6 +49,7 @@ export async function createBooking(input: {
       manage_token: newToken(),
       calendar_id: s.id,
       lead_id: input.leadId ?? null,
+      platform: input.platform ?? null,
     })
     .select('*')
     .single();
@@ -66,6 +69,13 @@ export async function createBooking(input: {
       .eq('id', booking.id)
       .select('*')
       .single();
+    if (upd) booking = upd as Booking;
+  }
+
+  // The client picked a company meeting link (Zoom, Google Meet, …): both sides use it.
+  const chosen = await linkFor(input.platform);
+  if (chosen) {
+    const { data: upd } = await db().from('bookings').update({ meet_url: chosen.url }).eq('id', booking.id).select('*').single();
     if (upd) booking = upd as Booking;
   }
 
