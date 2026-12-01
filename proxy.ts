@@ -41,7 +41,7 @@ export async function proxy(request: NextRequest) {
   // Booking subdomain: book.<host> serves the Book a Call page at its root.
   if (hostname.startsWith('book.')) {
     if (url.pathname === '/' || url.pathname === '') {
-      url.pathname = '/book-a-call';
+      url.pathname = '/book';
       return NextResponse.rewrite(url, { request });
     }
     if (url.pathname.startsWith('/admin')) {
