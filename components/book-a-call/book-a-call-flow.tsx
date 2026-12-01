@@ -39,14 +39,25 @@ export function BookACallFlow() {
 
   // CEO: payment → contact. Sales team: 5 questions → contact.
   const total = path === 'ceo' ? 2 : QUESTIONS.length + 1;
-  const onContact = step === total - 1;
-  const onPayment = path === 'ceo' && step === 0;
+  const isLast = step === total - 1;
+  // CEO: 1) contact details → 2) GCash payment, sent for review. The calendar comes only after an admin confirms it.
+  const onContact = path === 'ceo' ? step === 0 : isLast;
+  const onPayment = path === 'ceo' && step === 1;
   const q = path === 'sales' ? QUESTIONS[step] : undefined;
 
   function next() {
     setError(null);
     setFieldErrors({});
     if (q && !answers[q.key]) return setError('Pick one to continue.');
+    if (onContact) {
+      const errs: Record<string, string> = {};
+      if (contact.fullName.trim().length < 2) errs.fullName = 'Enter your full name';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim())) errs.email = 'Enter a valid email';
+      if (Object.keys(errs).length) {
+        setFieldErrors(errs);
+        return setError('Check the fields marked in red.');
+      }
+    }
     if (onPayment && !proof) {
       setFieldErrors({ proof: 'Upload your payment screenshot' });
       return setError('Upload a screenshot of your GCash payment to continue.');
@@ -95,7 +106,17 @@ export function BookACallFlow() {
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!onContact) return next();
+    if (!isLast) return next();
+    if (onPayment) {
+      if (!proof) {
+        setFieldErrors({ proof: 'Upload your payment screenshot' });
+        return setError('Upload a screenshot of your GCash payment to continue.');
+      }
+      if (paymentRef.trim().length < 6) {
+        setFieldErrors({ paymentRef: 'Enter the GCash reference number' });
+        return setError('Enter your GCash reference number to continue.');
+      }
+    }
     setSubmitting(true);
     setError(null);
     setFieldErrors({});
@@ -110,7 +131,7 @@ export function BookACallFlow() {
         const errs: Record<string, string> = {};
         for (const i of json.issues ?? []) errs[String(i.path[0])] = i.message;
         setFieldErrors(errs);
-        if (errs.paymentRef) setStep(0);
+        if (path === 'ceo') setStep(errs.paymentRef || errs.paymentProof ? 1 : 0);
         setError(json.error ?? 'Something went wrong. Please try again.');
         return;
       }
@@ -498,7 +519,7 @@ export function BookACallFlow() {
             className="inline-flex items-center gap-2 rounded-lg bg-ink px-6 py-3 text-[12px] font-semibold tracking-[0.2em] text-white uppercase transition hover:bg-black/80 disabled:opacity-60"
           >
             {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
-            {onContact ? 'Continue' : 'Next'}
+            {isLast ? (path === 'ceo' ? 'Submit payment' : 'Continue') : 'Next'}
             {!submitting ? <ArrowRight className="size-4" /> : null}
           </button>
         </div>
