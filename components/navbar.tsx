@@ -35,7 +35,7 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
         <div className={`flex items-center gap-3 ${hideActions ? "ml-auto" : ""}`}>
           {hideActions ? (
             <nav className="ml-auto hidden md:mr-6 md:block" aria-label="Main">
-              <NavLinks links={links} />
+              <NavLinks links={[{ label: "About us", href: "/book-a-call/about" }]} />
             </nav>
           ) : null}
           {!centered && !hideActions ? (
