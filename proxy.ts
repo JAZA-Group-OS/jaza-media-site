@@ -38,6 +38,18 @@ export async function proxy(request: NextRequest) {
   const pathMode = hostname.endsWith('.vercel.app');
   const url = request.nextUrl.clone();
 
+  // Booking subdomain: book.<host> serves the Book a Call page at its root.
+  if (hostname.startsWith('book.')) {
+    if (url.pathname === '/' || url.pathname === '') {
+      url.pathname = '/book-a-call';
+      return NextResponse.rewrite(url, { request });
+    }
+    if (url.pathname.startsWith('/admin')) {
+      return NextResponse.redirect(new URL('/', `${url.protocol}//${host}`));
+    }
+    return NextResponse.next({ request });
+  }
+
   // Step 1: Force /admin/* on the main host onto the subdomain. This runs
   // before any session work, so there are no refreshed cookies to preserve.
   if (!pathMode && !isAdminSubdomain && url.pathname.startsWith('/admin')) {
