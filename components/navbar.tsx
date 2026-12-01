@@ -26,19 +26,8 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
           </span>
         </Link>
         {centered ? null : (
-          <nav className="hidden md:block" aria-label="Main">
-            <NavLinks
-              links={
-                hideActions
-                  ? [
-                      { label: "About Us", href: "/book-a-call/about" },
-                      { label: "Services", href: "/partner-with-us" },
-                      { label: "Our Work", href: "/about-the-firm" },
-                      { label: "Resources", href: "/blog" },
-                    ]
-                  : links
-              }
-            />
+          <nav className={`hidden md:block ${hideActions ? "ml-auto md:mr-4" : ""}`} aria-label="Main">
+            <NavLinks links={hideActions ? [{ label: "About Us", href: "/book-a-call/about" }] : links} />
           </nav>
         )}
         <div className="flex items-center gap-3">
