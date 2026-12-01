@@ -3,7 +3,6 @@
 import { CalendarDays, Check, ChevronDown, Link2, Loader2, Mail, Phone, Plus, Settings2, Trash2, Video, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import BookingCalendarView from './booking-calendar-view';
-import CeoPayments from './ceo-payments';
 
 type Range = [string, string];
 type Settings = {
@@ -135,8 +134,6 @@ export default function BookingManager() {
         </span>
       </div>
       {error && <p className="rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-300">{error}</p>}
-
-      {cal === 1 && <CeoPayments />}
 
       {/* Calendar */}
       <section className={CARD}>
