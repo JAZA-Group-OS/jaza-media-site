@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { AboutBookingModal } from "@/components/book-a-call/about-booking-modal";
 import { MobileMenu } from "@/components/mobile-menu";
 import { NavLinks } from "@/components/nav-links";
 import { NAV_LINKS } from "@/lib/site-nav";
@@ -27,7 +28,7 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
         </Link>
         {centered ? null : (
           <nav className={`hidden md:block ${hideActions ? "ml-auto md:mr-4" : ""}`} aria-label="Main">
-            <NavLinks links={hideActions ? [{ label: "About Us", href: "/book-a-call/about" }] : links} />
+            {hideActions ? <AboutBookingModal /> : <NavLinks links={links} />}
           </nav>
         )}
         <div className="flex items-center gap-3">
