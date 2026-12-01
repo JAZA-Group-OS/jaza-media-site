@@ -5,7 +5,9 @@ import { NavLinks } from "@/components/nav-links";
 import { NAV_LINKS } from "@/lib/site-nav";
 
 export function Navbar({ centered = false, hideActions = false }: { centered?: boolean; hideActions?: boolean }) {
-  const links = NAV_LINKS.filter((l) => l.href !== "/partner-with-us");
+  const links = NAV_LINKS.filter((l) =>
+    hideActions ? l.href === "/about-us" : l.href !== "/partner-with-us",
+  );
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
       <div className="relative flex h-[72px] w-full items-center justify-between gap-4 px-5 md:px-10">
