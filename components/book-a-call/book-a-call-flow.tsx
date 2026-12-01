@@ -162,14 +162,6 @@ export function BookACallFlow() {
   if (!path) {
     return (
       <div className="relative">
-        {/* Hero photo (top-right), fades into the page */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -top-10 -right-4 hidden w-[52%] md:block lg:-right-24 [mask-image:linear-gradient(to_left,black_55%,transparent),linear-gradient(to_top,transparent,black_30%)] [mask-composite:intersect]"
-        >
-          <Image src="/images/book-hero.webp" alt="" width={812} height={272} priority className="h-auto w-full" />
-        </div>
-
         <div className="relative max-w-xl">
           <p className="text-[12px] font-semibold tracking-[0.35em] text-ink uppercase">Book a meeting</p>
           <h1 className="mt-3 font-display text-[44px] leading-[1.02] font-bold tracking-tight text-ink md:text-[64px]">
