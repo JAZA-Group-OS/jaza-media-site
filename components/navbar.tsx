@@ -15,7 +15,7 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
           href="/"
           aria-label="JAZA Media home"
           className={
-            centered
+            centered || hideActions
               ? "absolute left-1/2 flex -translate-x-1/2 flex-col items-center leading-none"
               : "ml-2 flex flex-col items-center leading-none md:ml-8"
           }
@@ -32,9 +32,9 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
             <NavLinks links={links} />
           </nav>
         )}
-        <div className="flex items-center gap-3">
+        <div className={`flex items-center gap-3 ${hideActions ? "ml-auto" : ""}`}>
           {hideActions ? (
-            <nav className="hidden md:mr-6 md:block" aria-label="Main">
+            <nav className="ml-auto hidden md:mr-6 md:block" aria-label="Main">
               <NavLinks links={links} />
             </nav>
           ) : null}
