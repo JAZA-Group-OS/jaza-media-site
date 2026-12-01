@@ -250,7 +250,7 @@ export function BookACallFlow() {
           })}
         </div>
 
-        <div className="relative mx-auto mt-10 hidden max-w-5xl gap-6 sm:grid sm:grid-cols-3 sm:divide-x sm:divide-black/10 lg:mt-[6vh] [@media(max-height:760px)]:sm:hidden">
+        <div className="relative mx-auto mt-14 hidden max-w-5xl gap-6 sm:grid sm:grid-cols-3 sm:divide-x sm:divide-black/10 lg:mt-[9vh] [@media(max-height:760px)]:sm:hidden">
           {(
             [
               { Icon: CalendarDays, title: 'Flexible Scheduling', body: 'Pick a time that works for you.' },
