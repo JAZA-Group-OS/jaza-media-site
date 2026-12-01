@@ -215,18 +215,20 @@ export function BookACallFlow() {
                 {/* yellow corner swoosh */}
                 <span
                   aria-hidden
-                  className={`pointer-events-none absolute -right-14 -bottom-16 size-44 rounded-full border-[14px] ${
-                    dark ? 'border-gold/90' : 'border-gold/60'
-                  } [clip-path:polygon(0_0,100%_0,100%_100%,0_100%)] opacity-90 blur-[1px]`}
+                  className="pointer-events-none absolute right-0 bottom-0 h-24 w-20 bg-[linear-gradient(135deg,#ffd84d,#e9b10f)] [clip-path:polygon(100%_0,100%_100%,0_100%,35%_85%,75%_55%)]"
                 />
-                <span className="relative flex items-center gap-4">
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute right-0 bottom-0 h-16 w-28 bg-gold/45 [clip-path:polygon(100%_20%,100%_100%,0_100%,55%_75%)]"
+                />
+                <span className="relative flex items-center justify-center gap-4">
                   <span className={`grid size-11 shrink-0 place-items-center rounded-full ${dark ? 'bg-gold/15 text-gold' : 'bg-gold/20 text-gold-deep'}`}>
                     <Icon className="size-5" strokeWidth={1.75} />
                   </span>
                   <span className={`text-[11px] font-semibold tracking-[0.24em] uppercase ${dark ? 'text-gold' : 'text-gold-deep'}`}>{tag}</span>
                 </span>
-                <span className="relative mt-4 font-display text-[24px] leading-tight font-bold md:text-[26px]">{title}</span>
-                <span className={`relative mt-2 text-[14px] leading-relaxed md:text-[15px] ${dark ? 'text-white/70' : 'text-black/60'}`}>{body}</span>
+                <span className="relative mt-4 text-center font-display text-[24px] leading-tight font-bold md:text-[27px]">{title}</span>
+                <span className={`relative mt-2 text-center text-[14px] leading-relaxed md:text-[15px] ${dark ? 'text-white/70' : 'text-black/60'}`}>{body}</span>
                 <span className={`relative mt-4 space-y-2 border-t pt-4 [@media(max-height:760px)]:mt-3 [@media(max-height:760px)]:pt-3 ${dark ? 'border-white/10' : 'border-black/[0.07]'}`}>
                   {points.map((pt) => (
                     <span key={pt} className={`flex items-center gap-3 text-[14px] md:text-[15px] ${dark ? 'text-white/90' : 'text-ink'}`}>
@@ -236,12 +238,12 @@ export function BookACallFlow() {
                   ))}
                 </span>
                 <span
-                  className={`relative mt-5 inline-flex w-full items-center justify-center gap-3 rounded-full px-6 py-3 text-[13px] md:mt-6 [@media(max-height:760px)]:mt-4 font-bold tracking-[0.22em] uppercase transition duration-300 ${
+                  className={`relative mx-auto mt-5 inline-flex w-[88%] items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold md:mt-6 [@media(max-height:760px)]:mt-4 transition duration-300 ${
                     dark ? 'bg-gold text-ink group-hover:bg-[#ffd84d]' : 'bg-ink text-white group-hover:bg-black'
                   }`}
                 >
-                  Book now
-                  <ArrowUpRight className="size-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  Book Now
+                  <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </button>
             );
