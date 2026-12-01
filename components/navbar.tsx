@@ -27,12 +27,17 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
             MEDIA
           </span>
         </Link>
-        {centered ? null : (
+        {centered || hideActions ? null : (
           <nav className="hidden md:block" aria-label="Main">
             <NavLinks links={links} />
           </nav>
         )}
         <div className="flex items-center gap-3">
+          {hideActions ? (
+            <nav className="hidden md:mr-6 md:block" aria-label="Main">
+              <NavLinks links={links} />
+            </nav>
+          ) : null}
           {!centered && !hideActions ? (
             <Link
               href="/book-a-call"
