@@ -9,7 +9,7 @@ import { GCASH } from '@/lib/booking/gcash';
 import { BUDGETS, DECISION, SERVICES, SIZES, STARTS, type LeadAnswers } from '@/lib/booking/lead-score';
 
 type Contact = { fullName: string; email: string; phone: string; company: string };
-type Result = { tier: 'ceo' | 'sales'; leadId: string } | { tier: 'nurture' };
+type Result = { tier: 'sales'; leadId: string } | { tier: 'ceo'; pending: true } | { tier: 'nurture' };
 
 const QUESTIONS: { key: keyof LeadAnswers; title: string; options: readonly string[] }[] = [
   { key: 'service', title: 'Which service do you need?', options: SERVICES },
@@ -138,14 +138,31 @@ export function BookACallFlow() {
     );
   }
 
+  if (result?.tier === 'ceo') {
+    return (
+      <div className="mx-auto max-w-xl rounded-3xl border border-gold/30 bg-white p-8 text-center shadow-[0_30px_60px_-30px_rgba(0,0,0,0.25)] md:p-12">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-gold/15 text-gold-deep">
+          <ShieldCheck className="size-7" strokeWidth={1.75} />
+        </span>
+        <p className="mt-5 text-[11px] font-semibold tracking-[0.3em] text-gold-deep uppercase">Payment under review</p>
+        <h2 className="mt-3 font-display text-3xl">Thanks, {contact.fullName.split(' ')[0]}.</h2>
+        <p className="mt-3 text-[16px] leading-relaxed text-black/60">
+          We received your GCash receipt (reference <strong className="text-ink">{paymentRef.trim()}</strong>). Our team is checking
+          your payment now.
+        </p>
+        <p className="mt-3 text-[16px] leading-relaxed text-black/60">
+          Once it&rsquo;s confirmed, we&rsquo;ll email <strong className="text-ink">{contact.email}</strong> a link to pick your time with our CEO.
+        </p>
+      </div>
+    );
+  }
+
   if (result) {
     return (
       <div>
         <div className="text-center">
-          <p className="text-[11px] font-medium tracking-[0.3em] text-gold-deep uppercase">{result.tier === 'ceo' ? 'Reference saved' : 'You\u2019re a fit'}</p>
-          <h2 className="mt-3 font-display text-3xl md:text-4xl">
-            {result.tier === 'ceo' ? 'Book a call with our CEO' : 'Book a call with our team'}
-          </h2>
+          <p className="text-[11px] font-medium tracking-[0.3em] text-gold-deep uppercase">You&rsquo;re a fit</p>
+          <h2 className="mt-3 font-display text-3xl md:text-4xl">Book a call with our team</h2>
           <p className="mx-auto mt-3 max-w-lg text-[16px] text-black/60">Pick a time below. The Google Meet link goes straight to your inbox.</p>
         </div>
         <div className="booking-light mt-10">

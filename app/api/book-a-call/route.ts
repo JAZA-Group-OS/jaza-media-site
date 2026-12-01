@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 
 import { db, getSettings } from '@/lib/booking/core';
-import { emailNurtureHost, emailNurtureLead } from '@/lib/booking/email';
+import { emailCeoPaymentHost, emailCeoPaymentReceived, emailNurtureHost, emailNurtureLead } from '@/lib/booking/email';
 import { BUDGETS, DECISION, SERVICES, SIZES, STARTS, scoreLead } from '@/lib/booking/lead-score';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 
@@ -65,14 +65,18 @@ export async function POST(request: Request) {
     }
     const { data, error } = await db()
       .from('booking_leads')
-      .insert({ ...contact, path: 'ceo', payment_ref: a.paymentRef, payment_proof: proofPath, score: 0, tier: 'ceo' })
+      .insert({ ...contact, path: 'ceo', payment_ref: a.paymentRef, payment_proof: proofPath, payment_status: 'pending', score: 0, tier: 'ceo' })
       .select('id')
       .single();
     if (error) {
       console.error('[api/book-a-call] insert failed', error.code, error.message);
       return NextResponse.json({ error: 'Server error. Please try again.' }, { status: 500 });
     }
-    return NextResponse.json({ tier: 'ceo', leadId: data.id });
+    // No calendar yet: the client waits for an admin to confirm the payment.
+    const lead = { id: data.id, ...contact, payment_ref: a.paymentRef };
+    const host = (await getSettings(1).catch(() => null))?.host_email ?? null;
+    await Promise.allSettled([emailCeoPaymentReceived(lead), emailCeoPaymentHost(lead, host)]);
+    return NextResponse.json({ tier: 'ceo', pending: true });
   }
 
   // Book with Sales team: score the answers; a fit books the sales calendar, the rest get auto-nurture.

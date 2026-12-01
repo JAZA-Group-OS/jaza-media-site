@@ -512,3 +512,60 @@ export async function emailNurtureHost(l: NurtureLead, to: string | null) {
   const text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
   return send({ to: [to || SUPPORT_EMAIL], reply_to: l.email, subject, html: shell(subject, inner, 'Book a Call — auto-nurture.'), text });
 }
+
+/* ---------------- Book with CEO: GCash payment review ---------------- */
+
+export type CeoPaymentLead = { id: string; full_name: string; email: string; phone: string | null; company: string | null; payment_ref: string | null };
+
+/** To the client: payment received, being checked. */
+export async function emailCeoPaymentReceived(l: CeoPaymentLead) {
+  const subject = 'We received your payment — JAZA Media';
+  const inner = `${logoRow({ label: 'PAYMENT RECEIVED', tone: 'gold' })}
+<div style="padding:24px 32px 32px;">
+  <h1 class="d-ink" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;color:#141414;">Thanks, ${esc(firstName(l.full_name))}.</h1>
+  <p class="d-mute" style="margin:14px 0 0;font-size:15px;line-height:1.7;color:#4a4740;">We received your GCash payment (reference <strong>${esc(l.payment_ref || '—')}</strong>). Our team is checking it now.</p>
+  <p class="d-mute" style="margin:14px 0 0;font-size:15px;line-height:1.7;color:#4a4740;">Once it's confirmed, we'll email you a link to pick your time with our CEO.</p>
+</div>`;
+  const text = `Thanks, ${firstName(l.full_name)}.\n\nWe received your GCash payment (reference ${l.payment_ref || '—'}). Our team is checking it now. Once it's confirmed, we'll email you a link to pick your time with our CEO.\n\n— JAZA Media`;
+  return send({ to: [l.email], reply_to: SUPPORT_EMAIL, subject, html: shell(subject, inner, 'You received this because you booked a CEO session on JAZA Media.'), text });
+}
+
+/** To the host: a new CEO payment needs checking. */
+export async function emailCeoPaymentHost(l: CeoPaymentLead, to: string | null) {
+  const subject = `Check CEO payment — ${l.full_name}`;
+  const admin = `${getSiteBaseUrl()}/admin/dashboard`;
+  const inner = `${logoRow({ label: 'PAYMENT TO CHECK', tone: 'gold' })}
+<div style="padding:24px 32px 32px;">
+  <p class="d-ink" style="margin:0 0 12px;font-size:15px;color:#141414;">${esc(l.full_name)}${l.company ? ` · ${esc(l.company)}` : ''} paid for a CEO session. GCash reference: <strong>${esc(l.payment_ref || '—')}</strong>.</p>
+  <p class="d-mute" style="margin:0 0 20px;font-size:14px;color:#4a4740;">Check the receipt and confirm it in the admin dashboard (Discovery Calls → CEO payments). They can't pick a time until you do.</p>
+  ${button(admin, 'Open dashboard')}
+</div>`;
+  const text = `${l.full_name} paid for a CEO session. GCash reference: ${l.payment_ref || '—'}.\nConfirm it in the admin dashboard: ${admin}`;
+  return send({ to: [to || SUPPORT_EMAIL], reply_to: l.email, subject, html: shell(subject, inner, 'Book with CEO — payment review.'), text });
+}
+
+/** To the client: payment confirmed, here's the scheduling link. */
+export async function emailCeoPaymentConfirmed(l: CeoPaymentLead) {
+  const subject = 'Payment confirmed — pick your time with our CEO';
+  const link = `${getSiteBaseUrl()}/book-a-call/schedule?lead=${l.id}`;
+  const inner = `${logoRow({ label: 'PAYMENT CONFIRMED', tone: 'ok' })}
+<div style="padding:24px 32px 32px;">
+  <h1 class="d-ink" style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:26px;font-weight:400;color:#141414;">You're all set, ${esc(firstName(l.full_name))}.</h1>
+  <p class="d-mute" style="margin:14px 0 22px;font-size:15px;line-height:1.7;color:#4a4740;">Your payment is confirmed. Pick a time for your strategy session with our CEO. The Google Meet link goes straight to your inbox.</p>
+  ${button(link, 'Pick your time')}
+</div>`;
+  const text = `You're all set, ${firstName(l.full_name)}.\n\nYour payment is confirmed. Pick a time for your session with our CEO:\n${link}\n\n— JAZA Media`;
+  return send({ to: [l.email], reply_to: SUPPORT_EMAIL, subject, html: shell(subject, inner, 'You received this because you booked a CEO session on JAZA Media.'), text });
+}
+
+/** To the client: payment could not be confirmed. */
+export async function emailCeoPaymentRejected(l: CeoPaymentLead) {
+  const subject = "We couldn't confirm your payment — JAZA Media";
+  const inner = `${logoRow({ label: 'PAYMENT NOT CONFIRMED', tone: 'bad' })}
+<div style="padding:24px 32px 32px;">
+  <p class="d-ink" style="margin:0;font-size:15px;line-height:1.7;color:#141414;">Hi ${esc(firstName(l.full_name))}, we couldn't match your GCash payment (reference <strong>${esc(l.payment_ref || '—')}</strong>).</p>
+  <p class="d-mute" style="margin:14px 0 0;font-size:15px;line-height:1.7;color:#4a4740;">Please reply to this email with a clear screenshot of your receipt and we'll sort it out.</p>
+</div>`;
+  const text = `Hi ${firstName(l.full_name)}, we couldn't match your GCash payment (reference ${l.payment_ref || '—'}). Please reply with a clear screenshot of your receipt.\n\n— JAZA Media`;
+  return send({ to: [l.email], reply_to: SUPPORT_EMAIL, subject, html: shell(subject, inner, 'Book with CEO — payment.'), text });
+}

@@ -11,10 +11,8 @@ import {
   LayoutDashboard,
   LifeBuoy,
   LogOut,
-  Moon,
   ChevronLeft,
   ChevronRight,
-  Sun,
   TrendingUp,
   X,
   type LucideIcon,
@@ -22,7 +20,6 @@ import {
 import Link from 'next/link';
 import { useEffect } from 'react';
 
-import { useAdminTheme } from '@/components/admin/admin-theme';
 
 type Item = { id: string; label: string; icon: LucideIcon };
 
@@ -77,7 +74,6 @@ export default function AdminNavigation({
   mobileOpen,
   onMobileOpenChange,
 }: Props) {
-  const { theme, toggle } = useAdminTheme();
 
   // Escape closes the drawer; lock page scroll while it's open.
   useEffect(() => {
@@ -162,29 +158,6 @@ export default function AdminNavigation({
 
       {/* footer */}
       <div className={`shrink-0 space-y-1 border-t border-white/[0.08] p-3 ${mini ? 'flex flex-col items-center' : ''}`}>
-        {mini ? (
-          <FooterButton mini icon={theme === 'dark' ? Sun : Moon} label={theme === 'dark' ? 'Light mode' : 'Dark mode'} onClick={toggle} />
-        ) : (
-          <div role="group" aria-label="Theme" className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1 ring-1 ring-white/[0.06]">
-            {([['light', Sun, 'Light'], ['dark', Moon, 'Dark']] as const).map(([value, Icon, text]) => {
-              const active = theme === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => !active && toggle()}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
-                    active ? 'bg-adm-accent text-black shadow-sm' : 'text-adm-rail-text hover:text-white'
-                  }`}
-                >
-                  <Icon className="size-3.5" />
-                  {text}
-                </button>
-              );
-            })}
-          </div>
-        )}
         <FooterLink mini={mini} icon={ExternalLink} label="View website" href="/" />
         <FooterButton
           mini={mini}
