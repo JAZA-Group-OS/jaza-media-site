@@ -12,8 +12,8 @@ export function Navbar({ centered = false, hideActions = false }: { centered?: b
     <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
       <div className="relative flex h-[72px] w-full items-center justify-between gap-4 px-5 md:px-10">
         <Link
-          href="/"
-          aria-label="JAZA Media home"
+          href={hideActions ? "/book-a-call" : "/"}
+          aria-label={hideActions ? "JAZA Media booking" : "JAZA Media home"}
           className={
             centered || hideActions
               ? "absolute left-1/2 flex -translate-x-1/2 flex-col items-center leading-none"

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, CalendarDays, Check, Crown, Mail, MessageSquareText, Users, Video } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Crown, Mail, MessageSquareText, Users, Video } from "lucide-react";
 
+import { BackToBooking } from "@/components/back-to-booking";
 import { CopyrightBar } from "@/components/copyright-bar";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -33,9 +34,7 @@ export default function AboutBookingPage() {
       <Navbar hideActions />
       <main className="flex-1 bg-[#f6f3ee] bg-[url(/images/book-bg.webp)] bg-[length:100%_auto] bg-top bg-no-repeat px-4 py-10 text-ink md:py-14">
         <div className="mx-auto max-w-[860px] rounded-[28px] border border-black/[0.06] bg-[#f7f4ef]/95 p-6 shadow-[0_40px_90px_-40px_rgba(0,0,0,0.35)] backdrop-blur-sm md:p-12">
-          <Link href="/book-a-call" className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] text-black/55 uppercase hover:text-ink">
-            <ArrowLeft className="size-4" /> Back to booking
-          </Link>
+          <BackToBooking className="inline-flex cursor-pointer items-center gap-2 text-[10px] font-semibold tracking-[0.2em] text-black/55 uppercase hover:text-ink" />
 
           {/* Why */}
           <p className="mt-8 text-[10px] font-bold tracking-[0.3em] uppercase">About this booking</p>
