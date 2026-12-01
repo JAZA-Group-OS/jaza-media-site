@@ -236,7 +236,7 @@ export function BookACallFlow() {
                   <Crown className="size-5" strokeWidth={2} fill="currentColor" />
                 </span>
                 <span className="bg-[linear-gradient(90deg,#ffe27a,#c9971a)] bg-clip-text text-[13px] font-semibold tracking-[0.2em] text-transparent uppercase">
-                  {GCASH.amount} · One-on-one
+                  One-on-one
                 </span>
               </span>
               <span className="relative mt-4 text-center font-display text-[26px] leading-tight font-bold md:text-[30px]">Book with our CEO</span>
