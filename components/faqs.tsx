@@ -101,17 +101,14 @@ export function Faqs() {
             <Image
               src="/about-the-form/Marketing Templates.png"
               alt="JAZA Media marketing templates preview"
-              width={4000}
-              height={2250}
+              width={2400}
+              height={1350}
               sizes="(min-width: 1024px) 40vw, 100vw"
-              className="h-auto w-full"
+              loading="eager"
+              className="block aspect-video h-auto w-full bg-ink object-cover"
             />
           </div>
-          <p className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[#F3EEE2] px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-ink">
-            <span aria-hidden className="size-2 rounded-full bg-[#FFC400]" />
-            BRAND NEW · FREE
-          </p>
-          <h3 className="mt-4 font-serif text-4xl font-bold leading-[1.02] tracking-[-0.03em] md:text-[48px]">
+          <h3 className="mt-6 font-serif text-4xl font-bold leading-[1.02] tracking-[-0.03em] md:text-[48px]">
             JAZA Media <span className="block text-[#FFC400]">Marketing Templates</span>
           </h3>
           <ul className="mt-5 space-y-2.5">
