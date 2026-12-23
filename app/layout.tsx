@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { GFS_Didot, Poppins, Inter } from "next/font/google";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import "./globals.css";
+import { Suspense } from "react";
+import AttributionCapture from "@/components/attribution-capture";
 
 const gfsDidot = GFS_Didot({
   variable: "--font-display",
@@ -68,6 +70,10 @@ export default function RootLayout({
         className="min-h-screen bg-white text-brand-black font-sans"
         suppressHydrationWarning
       >
+        {/* Suspense: reading the address must not hold up the page. */}
+        <Suspense fallback={null}>
+          <AttributionCapture />
+        </Suspense>
         {children}
       </body>
     </html>

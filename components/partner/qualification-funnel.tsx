@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { readAttribution } from '@/lib/attribution';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { QUESTIONS, TOTAL_STEPS, type Answers, type Question } from '@/lib/partner/questions';
 import { qualify } from '@/lib/partner/qualify';
@@ -273,7 +274,8 @@ export function QualificationFunnel() {
       const res = await fetch('/api/partner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(answers),
+        // The ad that brought them here, if any, so the CRM can report the result to it.
+        body: JSON.stringify({ ...answers, attribution: readAttribution() }),
       });
       if (!res.ok) {
         failWith(

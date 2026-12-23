@@ -1,4 +1,5 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { forwardToCrm } from '@/lib/partner/forward-to-crm';
 import { PartnerInquirySchema } from '@/lib/validations/partner-inquiry';
 import { qualify } from '@/lib/partner/qualify';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -78,15 +79,27 @@ export async function POST(request: Request) {
     timeline: data.timeline ?? null,
     outcome,
     source: 'marketing_site',
+    ad_platform: data.attribution?.platform ?? null,
+    ad_click_id: data.attribution?.clickId ?? null,
+    ad_id: data.attribution?.adId ?? null,
+    utm_source: data.attribution?.utmSource ?? null,
+    utm_medium: data.attribution?.utmMedium ?? null,
+    utm_campaign: data.attribution?.utmCampaign ?? null,
+    landing_page: data.attribution?.landingPage ?? null,
   };
 
   try {
     const supabase = createAdminClient();
-    const { error } = await (
-      supabase.from('partner_inquiries') as unknown as {
-        insert: (row: PartnerInquiryInsert) => Promise<{ error: Error | null }>;
-      }
-    ).insert(inquiryRow);
+    const table = supabase.from('partner_inquiries') as unknown as {
+      insert: (row: PartnerInquiryInsert) => Promise<{ error: Error | null }>;
+    };
+    let { error } = await table.insert(inquiryRow);
+    if (error && /'(ad_|utm_|landing_page)/.test(error.message)) {
+      // The attribution migration has not been run on this database yet:
+      // keep the enquiry, drop the ad details here (they still go to the CRM).
+      console.error('[api/partner] attribution columns missing; saved without them');
+      ({ error } = await table.insert(withoutAttribution(inquiryRow)));
+    }
 
     if (error) {
       // Log only the error code/message — never the full row (PII).
@@ -94,10 +107,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Failed to save inquiry' }, { status: 500, headers: cors });
     }
 
+    after(() => forwardToCrm(data, outcome));
     return NextResponse.json({ success: true, outcome }, { headers: cors });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'unknown';
     console.error('[api/partner] unexpected error:', message);
     return NextResponse.json({ error: 'Server error' }, { status: 500, headers: cors });
   }
+}
+
+const ATTRIBUTION_COLUMNS = ['ad_platform', 'ad_click_id', 'ad_id', 'utm_source', 'utm_medium', 'utm_campaign', 'landing_page'] as const;
+
+function withoutAttribution(row: PartnerInquiryInsert): PartnerInquiryInsert {
+  const rest = { ...row };
+  for (const c of ATTRIBUTION_COLUMNS) delete rest[c];
+  return rest;
 }
