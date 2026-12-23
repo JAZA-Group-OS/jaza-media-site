@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
 
 import { AnnouncementBanner } from "@/components/announcement-banner";
-import { CareersHero } from "@/components/careers-hero";
-import { CareersHire } from "@/components/careers-hire";
-import { CareersInvesting } from "@/components/careers-investing";
-import { CareersTestimonials } from "@/components/careers-testimonials";
-import { CareersTogether } from "@/components/careers-together";
-import { CareersValues } from "@/components/careers-values";
+import { CareersPremium } from "@/components/careers-premium";
 import { CopyrightBar } from "@/components/copyright-bar";
 import { Footer } from "@/components/footer";
 import { Navbar } from "@/components/navbar";
@@ -20,18 +15,16 @@ export const metadata: Metadata = {
 export default function CareersPage() {
   return (
     <>
-      <AnnouncementBanner />
-      <Navbar />
+      <div className="sticky top-0 z-50">
+        <AnnouncementBanner />
+        <Navbar />
+      </div>
       <main>
-        <CareersHero />
-        <CareersValues />
-        <CareersTogether />
-        <CareersHire />
-        <CareersInvesting />
-        <CareersTestimonials />
+        <CareersPremium />
       </main>
       <Footer />
       <CopyrightBar />
+      <div aria-hidden className="snap-end" />
     </>
   );
 }

@@ -23,6 +23,20 @@ const LOGO_DIR = "/images/client-logo/Clients%20Logo";
 // graphic overflow the strip vertically.
 const BOOSTED_LOGOS = new Set([2, 4, 12, 14, 16, 18, 22, 24, 26]);
 
+// Mostly-transparent wordmarks — on the dark strip they use pre-rendered white
+// versions (public/images/client-logo/white, inner highlights cut out).
+// Badge logos keep their own colors since they carry their own backdrop.
+const WORDMARK_NUMS = [2, 4, 6, 8, 10, 12, 14, 16, 18, 22, 24, 26];
+const WORDMARKS = new Set([
+  ...WORDMARK_NUMS.map((n) => `${LOGO_DIR}/${n}.png`),
+  `${LOGO_DIR}/Client%20Logo%20(30).png`,
+]);
+
+const toWhite = (src: string) =>
+  src
+    .replace(LOGO_DIR, "/images/client-logo/white")
+    .replace("Client%20Logo%20(30).png", "Client-Logo-30.png");
+
 const CLIENTS: Client[] = [
   ...Array.from({ length: 27 }, (_, i) => {
     const num = i + 1;
@@ -44,21 +58,22 @@ const CLIENTS: Client[] = [
 // to exceed viewport width for a seamless loop.
 const SLIDES: Client[] = [...CLIENTS, ...CLIENTS];
 
-function ClientLogo({ name, src, boost }: Client) {
+function ClientLogo({ name, src, boost, dark }: Client & { dark?: boolean }) {
   return (
-    <div className="relative h-24 w-40 shrink-0 md:h-32 md:w-56">
+    <div className={`relative shrink-0 ${dark ? "group/logo h-24 w-44 md:h-28 md:w-56" : "h-24 w-40 md:h-32 md:w-56"}`}>
       <Image
-        src={src}
+        src={dark && WORDMARKS.has(src) ? toWhite(src) : src}
         alt={`${name} logo`}
         fill
         sizes="(min-width: 768px) 224px, 160px"
-        className={`object-contain ${boost ? "scale-[2.1]" : "scale-[1.1]"}`}
+        className={`object-contain ${boost ? "scale-[2.1]" : "scale-[1.1]"} ${dark ? "opacity-90 transition duration-500 group-hover/logo:opacity-100" : ""}`}
       />
     </div>
   );
 }
 
-export function ValuedClients() {
+export function ValuedClients({ variant = "light" }: { variant?: "light" | "dark" }) {
+  const dark = variant === "dark";
   // Respect prefers-reduced-motion: the auto-scroll is a JS-driven transform,
   // so the global CSS reduced-motion overrides don't cover it. Lazy-init reads
   // the media query on the client without a synchronous setState in an effect;
@@ -88,7 +103,7 @@ export function ValuedClients() {
       : [
           AutoScroll({
             playOnInit: true,
-            speed: 2.2,
+            speed: dark ? 0.5 : 2.2,
             startDelay: 0,
             stopOnInteraction: false,
             stopOnMouseEnter: true,
@@ -100,6 +115,32 @@ export function ValuedClients() {
   const { ref: headingRef, inView: headingIn } =
     useInView<HTMLHeadingElement>();
   const { ref: stripRef, inView: stripIn } = useInView<HTMLDivElement>();
+
+  if (dark) {
+    return (
+      <section className="relative -mt-px bg-ink pt-6 pb-14 md:pt-8 md:pb-20" aria-label="Our clients">
+        <div className="mx-auto flex max-w-3xl items-center justify-center gap-5 px-4">
+          <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-gold/50" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.35em] text-gold">
+            Trusted by {CLIENTS.length}+ brands
+          </p>
+          <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-gold/50" />
+        </div>
+        <div className="group mt-10 overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_30%,black_70%,transparent)]">
+          {/* Pure-CSS marquee: two identical halves, translate -50% on a loop.
+              GPU-composited, so it stays smooth at slow speeds where the JS
+              auto-scroll stuttered. */}
+          <div className="flex w-max animate-[clients-marquee_140s_linear_infinite] will-change-transform group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+            {SLIDES.map((client, index) => (
+              <div key={`${client.name}-${index}`} className="shrink-0 px-3 md:px-4" aria-hidden={index >= CLIENTS.length}>
+                <ClientLogo {...client} dark />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-white pb-10">

@@ -19,6 +19,33 @@
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-heading: var(--font-heading);
+  --font-serif: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+
+  /* Premium palette */
+  --color-ink: #0c0c0e;
+  --color-ink-soft: #17171b;
+  --color-ivory: #f6f3ec;
+  --color-line: #e6e1d6;
+  --color-gold: #ffca26;
+  --color-gold-deep: #c9971a;
+
+  /* Admin palette (values per theme live on .admin-ui below) */
+  --color-adm-rail: var(--adm-rail);
+  --color-adm-rail-text: var(--adm-rail-text);
+  --color-adm-bg: var(--adm-bg);
+  --color-adm-surface: var(--adm-surface);
+  --color-adm-raised: var(--adm-raised);
+  --color-adm-hover: var(--adm-hover);
+  --color-adm-line: var(--adm-line);
+  --color-adm-line-strong: var(--adm-line-strong);
+  --color-adm-text: var(--adm-text);
+  --color-adm-text-2: var(--adm-text-2);
+  --color-adm-muted: var(--adm-muted);
+  --color-adm-subtle: var(--adm-subtle);
+  --color-adm-faint: var(--adm-faint);
+  --color-adm-accent: var(--adm-accent);
+  --color-adm-accent-ink: var(--adm-accent-ink);
+  --color-adm-accent-soft: var(--adm-accent-soft);
 
   /* Shadcn tokens */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -94,17 +121,28 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
+html.no-scrollbar { scrollbar-width: none; scroll-behavior: smooth; scroll-padding-top: 120px; }
+@media (min-width: 768px) {
+  html.no-scrollbar { scroll-snap-type: y mandatory; }
+}
+/* Home page: hero+clients and Recent Output each fill one screen and snap like slides */
+@media (min-width: 768px) {
+  html:has(.home-slide) { scroll-snap-type: y proximity; scroll-padding-top: 114px; }
+  .home-slide { scroll-snap-align: start; }
+}
+html.no-scrollbar::-webkit-scrollbar { display: none; }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-white text-brand-black;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
   html {
     @apply font-sans;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 
@@ -173,9 +211,38 @@
   .animate-about-marquee {
     animation: about-marquee 28s linear infinite;
   }
+  .animate-team-marquee {
+    animation: about-marquee 70s linear infinite;
+  }
+  .animate-team-marquee:hover,
+  .animate-team-marquee:focus-within {
+    animation-play-state: paused;
+  }
   .animate-about-marquee:hover {
     animation-play-state: paused;
   }
+
+  @keyframes careers-kenburns {
+    from { transform: scale(1); }
+    to   { transform: scale(1.12) translate(-1.5%, -1%); }
+  }
+  @keyframes careers-shine {
+    0%, 60% { transform: translateX(-120%) skewX(-20deg); }
+    100%    { transform: translateX(220%) skewX(-20deg); }
+  }
+  .animate-careers-kenburns {
+    animation: careers-kenburns 22s ease-in-out infinite alternate;
+  }
+  .careers-shine { position: relative; overflow: hidden; }
+  .careers-shine::after {
+    content: ""; position: absolute; inset: 0; width: 40%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.55), transparent);
+    animation: careers-shine 3.6s ease-in-out infinite;
+  }
+  .animate-careers-strip {
+    animation: about-marquee 80s linear infinite;
+  }
+  .animate-careers-strip:hover { animation-play-state: paused; }
 
   @media (prefers-reduced-motion: reduce) {
     .animate-funnel-in-right,
@@ -185,7 +252,11 @@
     .animate-about-fade-in,
     .animate-about-pop-in,
     .animate-about-shimmer,
-    .animate-about-marquee {
+    .animate-about-marquee,
+    .animate-careers-kenburns,
+    .animate-careers-strip,
+    .careers-shine::after,
+    .animate-team-marquee {
       animation: none;
     }
   }
@@ -218,3 +289,245 @@
 .legal-copy a { text-decoration: underline; text-underline-offset: 2px; }
 .legal-copy code { font-size: 0.9em; background: rgb(0 0 0 / 0.06); padding: 0.1em 0.35em; border-radius: 4px; }
 .legal-copy hr { margin: 2.5rem 0; border-color: rgb(0 0 0 / 0.15); }
+@keyframes clients-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes book-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1deg); }
+}
+@keyframes book-sheen {
+  0%, 60% { transform: translateX(-160%) skewX(-20deg); }
+  100% { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes glow-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.anim-book-float { animation: book-float 6s ease-in-out infinite; }
+.anim-book-sheen { animation: book-sheen 4.5s ease-in-out infinite; }
+.anim-glow-breathe { animation: glow-breathe 5s ease-in-out infinite; }
+@keyframes screen-scroll {
+  0%, 8% { transform: translateY(0); }
+  46%, 54% { transform: translateY(-58%); }
+  92%, 100% { transform: translateY(0); }
+}
+@keyframes ken-burns {
+  0%, 100% { transform: scale(1) translate(0, 0); }
+  50% { transform: scale(1.06) translate(-2%, -1.5%); }
+}
+@keyframes card-streak {
+  0%, 55% { transform: translateX(-200%) rotate(20deg); }
+  100% { transform: translateX(600%) rotate(20deg); }
+}
+.anim-screen-scroll { animation: screen-scroll 16s cubic-bezier(0.65, 0, 0.35, 1) infinite; will-change: transform; }
+.anim-ken-burns { animation: ken-burns 12s ease-in-out infinite; }
+.anim-card-streak { animation: card-streak 6s ease-in-out infinite; }
+@keyframes profit-burst {
+  0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+  15% { opacity: 0.8; }
+  100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+}
+@keyframes gold-shimmer {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+@keyframes slow-spin {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+.anim-profit-burst { animation: profit-burst 4.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.anim-gold-shimmer { background-size: 200% 100%; animation: gold-shimmer 5s linear infinite; }
+.anim-slow-spin { animation: slow-spin 40s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-profit-burst, .anim-gold-shimmer, .anim-slow-spin { animation: none !important; }
+  .anim-profit-burst { opacity: 0; }
+  .anim-book-float, .anim-book-sheen, .anim-glow-breathe, .anim-screen-scroll, .anim-ken-burns, .anim-card-streak { animation: none !important; }
+}
+
+/* Explode-profit CTA: slow attention pulse on the Learn More button */
+@keyframes cta-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(234, 179, 8, 0.45); }
+  50% { transform: scale(1.05); box-shadow: 0 0 0 12px rgba(234, 179, 8, 0); }
+}
+@keyframes cta-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+.cta-breathe { animation: cta-breathe 2.8s ease-in-out infinite; }
+.cta-breathe:hover { animation-play-state: paused; }
+.cta-nudge { animation: cta-nudge 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .cta-breathe, .cta-nudge { animation: none; }
+}
+
+/* Careers values: progress line on the active (auto-rotating) item */
+@keyframes values-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.values-progress { transform-origin: left; animation: values-progress linear forwards; }
+
+/* Site-wide: hide the browser scrollbar; the gold dot rail replaces it */
+html.dots-scroll { scrollbar-width: none; scroll-padding-top: 120px; }
+html.dots-scroll::-webkit-scrollbar { display: none; }
+
+/* Partner form: waving flags (components/partner/radio-options.tsx) */
+@keyframes flag-wave {
+  0%, 100% { transform: translateY(calc(var(--amp) * -1)); }
+  50% { transform: translateY(var(--amp)); }
+}
+@keyframes flag-shade {
+  0%, 100% { opacity: 0.22; }
+  50% { opacity: 0; }
+}
+.flag-wave { animation: flag-wave 2.8s ease-in-out infinite; transform-box: view-box; }
+.flag-shade { animation: flag-shade 2.8s ease-in-out infinite; opacity: 0.1; }
+@media (prefers-reduced-motion: reduce) {
+  .flag-wave, .flag-shade { animation: none; }
+}
+
+/* Site-wide: former serif headings render in Poppins, upright and semi-bold */
+.font-serif { font-weight: 600; letter-spacing: -0.015em; }
+.font-serif, .font-serif em, .font-serif i, .font-serif.italic, .font-serif .italic { font-style: normal; }
+
+/* ---------- Admin UI theme (app/(admin)) ----------
+   Style reference: dark icon rail + soft grey canvas + white rounded cards
+   + grey stat chips + yellow accent, rounded geometric type (Poppins). */
+.admin-ui {
+  --adm-rail: #0e0f11;
+  --adm-rail-text: #9a9ca3;
+  --adm-bg: #141517;
+  --adm-surface: #1d1f22;
+  --adm-raised: #26282c;
+  --adm-hover: #2e3035;
+  --adm-line: #2a2c30;
+  --adm-line-strong: #383a3f;
+  --adm-text: #f3f4f6;
+  --adm-text-2: #d6d7db;
+  --adm-muted: #a3a6ad;
+  --adm-subtle: #8e9198;
+  --adm-faint: #6f7279;
+  --adm-accent: #ffc52e;
+  --adm-accent-ink: #ffc52e;
+  --adm-accent-soft: rgba(255, 197, 46, 0.14);
+  color-scheme: dark;
+  font-family: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.admin-ui[data-theme="light"] {
+  --adm-rail: #1d1f22;
+  --adm-rail-text: #a3a6ad;
+  --adm-bg: #ecedef;
+  --adm-surface: #ffffff;
+  --adm-raised: #e4e5e8;
+  --adm-hover: #dcdde1;
+  --adm-line: #e3e4e7;
+  --adm-line-strong: #cfd1d5;
+  --adm-text: #17181a;
+  --adm-text-2: #2e3034;
+  --adm-muted: #5b5e65;
+  --adm-subtle: #63666d;
+  --adm-faint: #8a8d94;
+  --adm-accent: #ffc52e;
+  --adm-accent-ink: #8a6400;
+  --adm-accent-soft: rgba(255, 197, 46, 0.22);
+  color-scheme: light;
+}
+/* Cards across every admin section: softer, rounder, no heavy outlines. */
+.admin-ui main .rounded-xl,
+.admin-ui main .rounded-2xl { border-radius: 16px; }
+.admin-ui main .rounded-lg { border-radius: 12px; }
+.admin-ui[data-theme="light"] main .border-adm-line { border-color: transparent; }
+.admin-ui[data-theme="light"] main .bg-adm-surface,
+.admin-ui[data-theme="light"] main [class*="from-adm-surface"] { box-shadow: 0 1px 2px rgba(17, 18, 20, 0.04); }
+.admin-ui[data-theme="light"] main input,
+.admin-ui[data-theme="light"] main select,
+.admin-ui[data-theme="light"] main textarea { border-color: var(--adm-line-strong) !important; }
+/* Status colours keep enough contrast on light surfaces */
+.admin-ui[data-theme="light"] .text-green-300,
+.admin-ui[data-theme="light"] .text-green-400,
+.admin-ui[data-theme="light"] .text-emerald-400 { color: #15803d; }
+.admin-ui[data-theme="light"] .text-red-300,
+.admin-ui[data-theme="light"] .text-red-400 { color: #b91c1c; }
+.admin-ui[data-theme="light"] .text-blue-300,
+.admin-ui[data-theme="light"] .text-blue-400 { color: #1d4ed8; }
+.admin-ui[data-theme="light"] .text-purple-400 { color: #7e22ce; }
+.admin-ui[data-theme="light"] .text-amber-300 { color: #a16207; }
+.admin-ui[data-theme="light"] .text-amber-300 { color: #92400e; }
+.admin-ui[data-theme="light"] .text-sky-300 { color: #0369a1; }
+.admin-ui[data-theme="light"] .text-emerald-300 { color: #047857; }
+.admin-ui[data-theme="light"] .text-violet-300 { color: #6d28d9; }
+.admin-ui[data-theme="light"] .text-rose-300 { color: #be123c; }
+.admin-ui ::selection { background: var(--adm-accent); color: #141414; }
+.admin-ui input[type="date"], .admin-ui input[type="time"] { color-scheme: inherit; }
+/* Canvas: soft brand glow so the dashboard background is never flat */
+.admin-ui .adm-canvas {
+  background-image:
+    radial-gradient(900px 420px at 100% 0%, rgba(255, 197, 46, 0.07), transparent 60%),
+    radial-gradient(700px 380px at 0% 100%, rgba(139, 92, 246, 0.05), transparent 60%);
+  background-attachment: local;
+}
+.admin-ui[data-theme="light"] .adm-canvas {
+  background-image:
+    radial-gradient(900px 420px at 100% 0%, rgba(255, 197, 46, 0.16), transparent 60%),
+    radial-gradient(700px 380px at 0% 100%, rgba(139, 92, 246, 0.07), transparent 60%);
+}
+.admin-ui[data-theme="light"] .text-purple-400 { color: #7e22ce; }
+
+/* Free resources slide: drifting outline words, button sheen, nudging arrow */
+@keyframes drift-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.anim-drift-right { animation: drift-right 60s linear infinite; }
+@keyframes btn-sheen { 0%, 55% { transform: translateX(0); } 100% { transform: translateX(400%); } }
+.anim-btn-sheen { animation: btn-sheen 3.2s ease-in-out infinite; }
+@keyframes arrow-nudge { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(3px); } }
+.anim-arrow-nudge { animation: arrow-nudge 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-drift-right, .anim-btn-sheen, .anim-arrow-nudge { animation: none; }
+}
+
+/* FAQs promo: cursor taps the Get Free Templates button */
+@keyframes cta-cursor {
+  0%, 100% { transform: translate(18px, 16px); opacity: 0; }
+  15% { opacity: 1; }
+  40%, 48% { transform: translate(0, 0) scale(1); }
+  44% { transform: translate(0, 0) scale(0.85); }
+  70% { transform: translate(0, 0); opacity: 1; }
+  85% { transform: translate(18px, 16px); opacity: 0; }
+}
+@keyframes cta-press {
+  0%, 42%, 48%, 100% { transform: scale(1); }
+  44% { transform: scale(0.96); }
+}
+.anim-cta-cursor { animation: cta-cursor 2.6s ease-in-out infinite; }
+.anim-cta-press { animation: cta-press 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-cta-cursor, .anim-cta-press { animation: none; } }
+
+/* Careers: Start your application — light sweep, arrow nudge, gentle pulse ring */
+@keyframes apply-shine { 0%, 55% { transform: translateX(0) skewX(-20deg); } 100% { transform: translateX(450%) skewX(-20deg); } }
+@keyframes apply-arrow { 0%, 60%, 100% { transform: translateX(0); } 70% { transform: translateX(5px); } 80% { transform: translateX(0); } 90% { transform: translateX(3px); } }
+@keyframes apply-ring { 0% { box-shadow: 0 14px 30px -14px rgba(0,0,0,.6), 0 0 0 0 rgba(201,151,26,.45); } 70% { box-shadow: 0 14px 30px -14px rgba(0,0,0,.6), 0 0 0 12px rgba(201,151,26,0); } 100% { box-shadow: 0 14px 30px -14px rgba(0,0,0,.6), 0 0 0 0 rgba(201,151,26,0); } }
+.anim-apply { animation: apply-ring 2.8s ease-out infinite; }
+.anim-apply-shine { animation: apply-shine 2.8s ease-in-out infinite; }
+.anim-apply-arrow { animation: apply-arrow 2.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-apply, .anim-apply-shine, .anim-apply-arrow { animation: none; } }
+
+/* Careers benefits: icons bob gently */
+@keyframes perk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.anim-perk-float { animation: perk-float 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .anim-perk-float { animation: none; } }
+
+/* Book a call page: the shared booking calendar is dark-themed; this flips
+   its white text and hairlines to ink so it sits directly on the cream page. */
+.booking-light .text-white { color: #111; }
+.booking-light .text-white\/80 { color: rgb(17 17 17 / 0.8); }
+.booking-light .text-white\/70 { color: rgb(17 17 17 / 0.75); }
+.booking-light .text-white\/60 { color: rgb(17 17 17 / 0.65); }
+.booking-light .text-white\/55,
+.booking-light .text-white\/50 { color: rgb(17 17 17 / 0.6); }
+.booking-light .text-white\/40 { color: rgb(17 17 17 / 0.5); }
+.booking-light .text-white\/25 { color: rgb(17 17 17 / 0.3); }
+.booking-light .placeholder\:text-white\/30::placeholder { color: rgb(17 17 17 / 0.35); }
+.booking-light .border-white\/12 { border-color: rgb(17 17 17 / 0.12); }
+.booking-light .md\:border-white\/\[0\.08\] { border-color: rgb(17 17 17 / 0.1); }
+.booking-light .bg-white\/\[0\.03\] { background-color: #fff; }
+.booking-light .hover\:text-white:hover { color: #111; }
+.booking-light .hover\:bg-white:hover { background-color: #111; color: #fff; }

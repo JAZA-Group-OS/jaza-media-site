@@ -1,82 +1,190 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { LogOut } from 'lucide-react';
-import { useState } from 'react';
+import { Menu, Moon, PanelLeftOpen, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import AdminSessionProvider from '@/components/admin-session-provider';
-import { supabase } from '@/lib/supabase/client';
-import AdminNavigation from '@/components/admin/admin-navigation';
-import DashboardOverview from '@/components/admin/dashboard-overview';
-import PartnerLeadsManager from '@/components/admin/partner-leads-manager';
+import AdminNavigation, { NAV_GROUPS } from '@/components/admin/admin-navigation';
+import { useAdminTheme } from '@/components/admin/admin-theme';
+import BookingManager from '@/components/admin/booking-manager';
+import CeoPayments from '@/components/admin/ceo-payments';
+import MeetingLinksManager from '@/components/admin/meeting-links-manager';
 import CareerApplicationsManager from '@/components/admin/career-applications-manager';
 import CourseRequestsManager from '@/components/admin/course-requests-manager';
-import SupportTicketsManager from '@/components/admin/support-tickets-manager';
+import DashboardOverview from '@/components/admin/dashboard-overview';
+import PartnerLeadsManager from '@/components/admin/partner-leads-manager';
+import AiAgent from '@/components/admin/ai-agent';
+import AiAssistant from '@/components/admin/ai-assistant';
+import SupportDesk from '@/components/admin/support-desk';
+import { aiEnabled } from './ai-actions';
+import UpcomingCallAlert from '@/components/admin/upcoming-call-alert';
 import { COURSE_CATALOG } from '@/lib/courses/catalog';
+import { supabase } from '@/lib/supabase/client';
 
-type DashboardTab =
+export type DashboardTab =
   | 'overview'
   | 'leads'
   | 'applications'
   | 'course-rule-of-10x'
   | 'course-marketing-templates'
-  | 'support';
+  | 'support'
+  | 'ai-agent'
+  | 'bookings'
+  | 'premium'
+  | 'links';
 
-export default function AdminDashboardClient() {
+const PAGE: Record<DashboardTab, { title: string; description: string }> = {
+  overview: { title: 'Dashboard', description: 'Activity across leads, applications, courses and calls.' },
+  bookings: { title: 'Discovery Calls', description: 'Upcoming calls, your calendar connection and availability.' },
+  premium: { title: 'Premium Clients', description: 'Clients who paid for a CEO session via GCash.' },
+  links: { title: 'Meeting Links', description: 'Zoom, Google Meet and other links clients choose from when they book.' },
+  leads: { title: 'Partner Leads', description: 'Inquiries from the Partner With Us form.' },
+  applications: { title: 'Career Applications', description: 'Candidates who applied through the careers page.' },
+  'course-rule-of-10x': { title: 'Rule of 10X', description: 'Course access requests.' },
+  'course-marketing-templates': { title: 'Marketing Templates', description: 'Template download requests.' },
+  'ai-agent': { title: 'AI Agent', description: 'Claude on this computer, working with the site’s admin data.' },
+  support: { title: 'Support Desk', description: 'Tickets from the Support page: triage, assign, note and resolve.' },
+};
+
+const COLLAPSE_KEY = 'jaza-admin-sidebar-collapsed';
+
+export default function AdminDashboardClient({ initialTab = 'overview' }: { initialTab?: DashboardTab }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
+  const { theme, toggle } = useAdminTheme();
+  const [activeTab, setActiveTab] = useState<DashboardTab>(initialTab);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  // AI is shown only when the server has AI_SERVER_URL set.
+  const [ai, setAi] = useState(false);
+  useEffect(() => {
+    void aiEnabled().then(setAi).catch(() => setAi(false));
+  }, []);
+
+  // Remember the sidebar state per browser: read once, then save every change.
+  const ready = useRef(false);
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(COLLAPSE_KEY);
+    } catch {
+      /* ignore */
+    }
+    queueMicrotask(() => {
+      if (saved === '1') setCollapsed(true);
+      ready.current = true;
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!ready.current) return;
+    try {
+      localStorage.setItem(COLLAPSE_KEY, collapsed ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+  }, [collapsed]);
+
+  const toggleCollapsed = useCallback(() => setCollapsed((c) => !c), []);
+
+  // Ctrl/⌘ + B toggles the sidebar.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleCollapsed();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [toggleCollapsed]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    router.push('/login');
+    router.push('/admin/login');
   };
+
+  const page = PAGE[activeTab];
+  const group = NAV_GROUPS.find((g) => g.items.some((i) => i.id === activeTab))?.title ?? 'Admin';
 
   return (
     <AdminSessionProvider>
-      <div className="min-h-screen bg-black text-white flex">
+      <div className="flex min-h-screen bg-adm-rail">
         <AdminNavigation
           activeTab={activeTab}
           onTabChange={(tab) => setActiveTab(tab as DashboardTab)}
           onLogout={handleLogout}
+          collapsed={collapsed}
+          onToggleCollapsed={toggleCollapsed}
+          mobileOpen={mobileOpen}
+          onMobileOpenChange={setMobileOpen}
         />
 
-        <div className="flex-1 overflow-auto">
-          <div className="p-4 pt-16 sm:p-6 sm:pt-16 lg:p-8 lg:pt-8">
-            <div className="flex justify-between items-center gap-3 mb-6 sm:mb-8">
-              <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold leading-tight">
-                <span className="block sm:inline">Admin Dashboard</span>
-                <span className="gold-accent block sm:inline sm:ml-2">Control Center</span>
-              </h1>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleLogout}
-                className="shrink-0 flex items-center gap-2 px-3 py-2 rounded-lg border border-[#1a1a1a] hover:border-red-500 text-gray-400 hover:text-red-500 transition-colors text-xs sm:text-sm"
+        {/* canvas */}
+        <div className="adm-canvas relative flex min-w-0 flex-1 flex-col bg-adm-bg lg:my-3 lg:mr-3 lg:rounded-[28px]">
+          <header className="sticky top-0 z-30 flex min-h-[72px] shrink-0 flex-wrap items-center gap-x-4 gap-y-2 bg-adm-bg/85 px-4 py-3 backdrop-blur-xl sm:px-6 lg:top-3 lg:rounded-t-[28px] lg:px-8">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="grid size-10 place-items-center rounded-full bg-adm-surface text-adm-muted hover:text-adm-text lg:hidden"
+            >
+              <Menu className="size-[18px]" />
+            </button>
+            {collapsed && (
+              <button
+                type="button"
+                onClick={toggleCollapsed}
+                aria-label="Expand sidebar"
+                title="Expand sidebar (Ctrl+B)"
+                className="hidden size-10 place-items-center rounded-full bg-adm-surface text-adm-muted hover:text-adm-text lg:grid"
               >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Logout</span>
-              </motion.button>
+                <PanelLeftOpen className="size-[18px]" />
+              </button>
+            )}
+            <div className="min-w-0">
+              <h1 className="truncate text-[22px] leading-tight font-semibold tracking-[-0.01em] text-adm-text sm:text-[24px]">{page.title}</h1>
+              <p className="hidden truncate text-[12.5px] text-adm-subtle sm:block">
+                {group} · {page.description}
+              </p>
             </div>
+            <div className="ml-auto flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
+                className="grid size-10 place-items-center rounded-full border border-adm-line-strong bg-adm-surface text-adm-text-2 transition hover:border-adm-accent"
+              >
+                {theme === 'dark' ? <Sun className="size-[17px]" /> : <Moon className="size-[17px]" />}
+              </button>
+              <span className="relative grid size-10 place-items-center rounded-full bg-adm-accent text-[14px] font-semibold text-[#141414]" title="Admin">
+                A
+                <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-adm-bg bg-green-500" />
+              </span>
+            </div>
+          </header>
 
-            {activeTab === 'overview' && <DashboardOverview />}
+          <main className="w-full flex-1 px-4 pt-2 pb-8 sm:px-6 lg:px-8">
+            <UpcomingCallAlert onOpen={() => setActiveTab('bookings')} />
+            {activeTab === 'overview' && <DashboardOverview onNavigate={(t) => setActiveTab(t as DashboardTab)} />}
             {activeTab === 'leads' && <PartnerLeadsManager />}
             {activeTab === 'applications' && <CareerApplicationsManager />}
             {activeTab === 'course-rule-of-10x' && (
-              <CourseRequestsManager
-                courseSlug="rule-of-10x"
-                courseTitle={COURSE_CATALOG['rule-of-10x'].shortName}
-              />
+              <CourseRequestsManager courseSlug="rule-of-10x" courseTitle={COURSE_CATALOG['rule-of-10x'].shortName} />
             )}
             {activeTab === 'course-marketing-templates' && (
-              <CourseRequestsManager
-                courseSlug="marketing-templates"
-                courseTitle={COURSE_CATALOG['marketing-templates'].shortName}
-              />
+              <CourseRequestsManager courseSlug="marketing-templates" courseTitle={COURSE_CATALOG['marketing-templates'].shortName} />
             )}
-            {activeTab === 'support' && <SupportTicketsManager />}
-          </div>
+            {activeTab === 'support' && <SupportDesk ai={ai} />}
+            {activeTab === 'ai-agent' && <AiAgent fallbackAi={ai} />}
+            {activeTab === 'bookings' && <BookingManager />}
+            {activeTab === 'premium' && <CeoPayments />}
+            {activeTab === 'links' && <MeetingLinksManager />}
+          </main>
         </div>
       </div>
+      {ai && activeTab !== 'ai-agent' && <AiAssistant />}
     </AdminSessionProvider>
   );
 }

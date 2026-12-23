@@ -30,7 +30,7 @@ export default function AdminSessionProvider({
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!active) return;
       if (!session) {
-        router.replace('/login');
+        router.replace('/admin/login');
         return;
       }
       setChecked(true);
@@ -40,7 +40,7 @@ export default function AdminSessionProvider({
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       if (!session) {
-        router.replace('/login');
+        router.replace('/admin/login');
       }
     });
 
@@ -52,8 +52,8 @@ export default function AdminSessionProvider({
 
   if (!checked) {
     return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="w-6 h-6 rounded-full border-2 border-[#FFB829] border-t-transparent animate-spin" />
+      <div className="min-h-screen bg-adm-bg flex items-center justify-center">
+        <div className="w-6 h-6 rounded-full border-2 border-adm-accent border-t-transparent animate-spin" />
       </div>
     );
   }

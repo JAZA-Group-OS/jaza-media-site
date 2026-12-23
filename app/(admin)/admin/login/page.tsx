@@ -4,7 +4,7 @@ import type React from 'react';
 
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 
 export default function AdminLoginPage() {
@@ -35,60 +35,123 @@ export default function AdminLoginPage() {
     // the async cookie write and land back on /login until cookies settle.
     // `replace` keeps the login page out of history. Stays loading until the
     // browser tears down this document.
-    window.location.replace('/dashboard');
+    window.location.replace('/admin/dashboard');
   };
 
+  const fieldBox =
+    'group flex items-center rounded-xl bg-[#1c1c1f]/90 border border-white/10 transition-all focus-within:border-[#FFC400] focus-within:shadow-[0_0_0_1px_#FFC400,0_0_18px_rgba(255,196,0,0.18)]';
+  const fieldIcon =
+    'relative flex items-center pl-4 pr-4 text-white/60 group-focus-within:text-[#FFC400] transition-colors after:absolute after:right-0 after:top-1/2 after:h-5 after:w-px after:-translate-y-1/2 after:bg-white/25';
+  const fieldInput =
+    'flex-1 min-w-0 bg-transparent py-3.5 pl-3 pr-3 text-base text-white placeholder:text-white/35 focus:outline-none';
+
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center px-4">
+    <div className="relative min-h-screen overflow-hidden bg-[#0f0f11] flex items-center justify-center px-4 text-white">
+      {/* Glowing gold swooshes — cut from the approved design */}
+      {/* eslint-disable @next/next/no-img-element */}
+      <img
+        src="/images/admin-swoosh-tl.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none select-none absolute top-0 left-0 w-[min(640px,75vw)] h-auto [mask-image:linear-gradient(to_right,black_45%,transparent),linear-gradient(to_bottom,black_45%,transparent)] [mask-composite:intersect]"
+      />
+      <img
+        src="/images/admin-swoosh-br.png"
+        alt=""
+        aria-hidden
+        className="pointer-events-none select-none absolute bottom-0 right-0 w-[min(535px,70vw)] h-auto [mask-image:linear-gradient(to_left,black_45%,transparent),linear-gradient(to_top,black_45%,transparent)] [mask-composite:intersect]"
+      />
+      {/* eslint-enable @next/next/no-img-element */}
+
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+        className="relative w-full max-w-[460px]"
       >
-        <div className="p-8 rounded-xl bg-gradient-to-br from-[#0a0a0a] to-black border border-[#1a1a1a]">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold mb-2">
-              Admin<span className="gold-accent">Access</span>
-            </h1>
-            <div className="w-12 h-1 bg-[#FFB829] mx-auto rounded-full"></div>
+        <div className="relative rounded-[2rem] border-[1.5px] border-[#E8B400]/70 bg-[#0c0c0e] bg-[radial-gradient(120%_70%_at_0%_0%,rgba(255,196,0,0.14),transparent_55%),linear-gradient(180deg,#141416,#08080a)] px-6 py-8 sm:px-9 sm:py-9 shadow-[inset_0_1px_0_rgba(255,220,120,0.25),0_0_30px_rgba(255,196,0,0.10),0_30px_60px_-20px_rgba(0,0,0,0.85)]">
+          {/* bottom edge glow */}
+          <div className="pointer-events-none absolute -bottom-[1.5px] left-1/2 h-[2px] w-[70%] -translate-x-1/2 bg-gradient-to-r from-transparent via-[#FFC400] to-transparent" />
+          <div className="pointer-events-none absolute -bottom-[2px] left-1/2 h-[3px] w-[30%] -translate-x-1/2 rounded-full bg-[#FFE27A] blur-[2px]" />
+          <div className="pointer-events-none absolute -bottom-10 left-1/2 h-16 w-[60%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgba(255,180,0,0.35),transparent)]" />
+
+          <div className="text-center">
+            {/* zero-height anchor: the logo floats above the card without shifting the form */}
+            <div className="relative mx-auto h-0 w-[140px]">
+              {/* Live-text wordmark: crisp at any size, no black box */}
+              <div
+                role="img"
+                aria-label="JAZA Media"
+                className="absolute left-1/2 top-0 flex h-[112px] w-[280px] -translate-x-1/2 -translate-y-[199px] select-none flex-col items-center justify-center"
+              >
+                <span
+                  aria-hidden
+                  className="font-[family-name:var(--font-display)] text-[84px] leading-[1] px-3 pb-1 tracking-[0.04em] bg-gradient-to-b from-white via-[#f6f1e4] to-[#cfc6b0] bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(0,0,0,0.6)]"
+                >
+                  JAZA
+                </span>
+                <span
+                  aria-hidden
+                  className="mt-1 flex w-full items-center justify-center gap-3 font-[family-name:var(--font-heading)] text-[15px] font-semibold tracking-[0.5em] text-[#FFC400] drop-shadow-[0_0_10px_rgba(255,196,0,0.45)]"
+                >
+                  <span className="h-px w-8 bg-gradient-to-r from-transparent to-[#FFC400]/70" />
+                  <span className="-mr-[0.5em]">MEDIA</span>
+                  <span className="h-px w-8 bg-gradient-to-l from-transparent to-[#FFC400]/70" />
+                </span>
+              </div>
+            </div>
+            <h1 className="sr-only">Admin login</h1>
           </div>
 
           {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 rounded-lg bg-red-500/10 border border-red-500/20 mb-6"
+              className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 mb-6"
             >
-              <p className="text-red-500 text-sm">{error}</p>
+              <p className="text-red-400 text-sm">{error}</p>
             </motion.div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-semibold mb-2">Email Address</label>
-              <input
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoComplete="email"
-                className="w-full px-4 py-3 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-white focus:border-[#FFB829] focus:outline-none transition-colors"
-                placeholder="you@jazamedia.com"
-                disabled={isLoading}
-              />
+              <label htmlFor="admin-email" className="block text-sm font-semibold mb-2">
+                Email Address
+              </label>
+              <div className={fieldBox}>
+                <span className={fieldIcon}>
+                  <Mail className="w-5 h-5" />
+                </span>
+                <input
+                  id="admin-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className={fieldInput}
+                  placeholder="you@jazamedia.com"
+                  disabled={isLoading}
+                />
+              </div>
             </div>
 
             <div>
-              <label className="block text-sm font-semibold mb-2">Password</label>
-              <div className="relative">
+              <label htmlFor="admin-password" className="block text-sm font-semibold mb-2">
+                Password
+              </label>
+              <div className={fieldBox}>
+                <span className={fieldIcon}>
+                  <Lock className="w-5 h-5" />
+                </span>
                 <input
+                  id="admin-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full px-4 py-3 rounded-lg bg-[#1a1a1a] border border-[#2a2a2a] text-white focus:border-[#FFB829] focus:outline-none transition-colors pr-12"
+                  className={fieldInput}
                   placeholder="••••••••"
                   disabled={isLoading}
                 />
@@ -97,7 +160,8 @@ export default function AdminLoginPage() {
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#FFB829] transition-colors"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="pr-4 pl-2 text-white/60 hover:text-[#FFC400] transition-colors"
                   disabled={isLoading}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -107,17 +171,19 @@ export default function AdminLoginPage() {
 
             <motion.button
               type="submit"
-              whileHover={!isLoading ? { scale: 1.05 } : {}}
-              whileTap={!isLoading ? { scale: 0.95 } : {}}
+              whileHover={!isLoading ? { scale: 1.02 } : {}}
+              whileTap={!isLoading ? { scale: 0.98 } : {}}
               disabled={isLoading}
-              className="w-full px-6 py-3 rounded-full bg-[#FFB829] text-black font-semibold hover:bg-[#FFC849] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+              className="w-full px-6 py-3.5 rounded-full bg-[#FFC400] text-black text-base font-bold hover:bg-[#FFD23F] hover:shadow-[0_0_24px_rgba(255,196,0,0.35)] disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-3"
             >
-              {isLoading && (
+              {isLoading ? (
                 <motion.div
-                  className="w-4 h-4 rounded-full border-2 border-black border-t-transparent"
+                  className="w-5 h-5 rounded-full border-2 border-black border-t-transparent"
                   animate={{ rotate: 360 }}
                   transition={{ duration: 0.8, repeat: Number.POSITIVE_INFINITY, ease: 'linear' }}
                 />
+              ) : (
+                <ShieldCheck className="w-5 h-5" strokeWidth={2.25} />
               )}
               {isLoading ? 'Authenticating...' : 'Secure Login'}
             </motion.button>

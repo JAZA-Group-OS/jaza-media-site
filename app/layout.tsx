@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { GFS_Didot, Poppins, Inter } from "next/font/google";
+import { GFS_Didot, Poppins, Inter, Instrument_Serif } from "next/font/google";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import "./globals.css";
 import { Suspense } from "react";
 import AttributionCapture from "@/components/attribution-capture";
+import { SiteScrollDots } from "@/components/site-scroll-dots";
 
 const gfsDidot = GFS_Didot({
   variable: "--font-display",
@@ -16,6 +17,14 @@ const poppins = Poppins({
   variable: "--font-heading",
   subsets: ["latin"],
   weight: ["400", "600", "700", "800", "900"],
+  display: "swap",
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -64,7 +73,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${gfsDidot.variable} ${poppins.variable} ${inter.variable} antialiased`}
+      className={`${gfsDidot.variable} ${poppins.variable} ${inter.variable} ${instrumentSerif.variable} antialiased`}
     >
       <body
         className="min-h-screen bg-white text-brand-black font-sans"
@@ -75,6 +84,7 @@ export default function RootLayout({
           <AttributionCapture />
         </Suspense>
         {children}
+        <SiteScrollDots />
       </body>
     </html>
   );

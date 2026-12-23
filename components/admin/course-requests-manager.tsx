@@ -38,12 +38,6 @@ const followUpLabels: Record<FollowUpStatus, string> = {
   closed: 'Closed',
 };
 
-const followUpColors: Record<FollowUpStatus, string> = {
-  new: 'bg-[#FFB829]/20 text-[#FFB829] border-[#FFB829]/30',
-  contacted: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  closed: 'bg-gray-500/20 text-gray-300 border-gray-500/30',
-};
-
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString('en-PH', {
     timeZone: 'Asia/Manila',
@@ -127,12 +121,12 @@ export default function CourseRequestsManager({
   if (loading) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">{courseTitle}</h2>
+        <h2 className="sr-only">{courseTitle}</h2>
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-24 rounded-lg bg-[#0a0a0a] border border-[#1a1a1a] animate-pulse"
+              className="h-24 rounded-lg bg-adm-surface border border-adm-line animate-pulse"
             />
           ))}
         </div>
@@ -143,7 +137,7 @@ export default function CourseRequestsManager({
   if (error) {
     return (
       <div className="space-y-6">
-        <h2 className="text-2xl font-bold">{courseTitle}</h2>
+        <h2 className="sr-only">{courseTitle}</h2>
         <div className="p-6 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300">
           <p className="font-semibold mb-1">Failed to load course requests</p>
           <p className="text-sm">{error}</p>
@@ -156,8 +150,8 @@ export default function CourseRequestsManager({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div>
-          <h2 className="text-xl font-bold sm:text-2xl">{courseTitle}</h2>
-          <p className="text-xs text-gray-500 mt-1">
+          <h2 className="sr-only">{courseTitle}</h2>
+          <p className="text-xs text-adm-subtle mt-1">
             People who claimed this course from /courses/{courseSlug}
           </p>
         </div>
@@ -183,12 +177,12 @@ export default function CourseRequestsManager({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="p-12 rounded-lg bg-[#0a0a0a] border border-[#1a1a1a] text-center">
-          <p className="text-gray-400 mb-2">
+        <div className="p-12 rounded-lg bg-adm-surface border border-adm-line text-center">
+          <p className="text-adm-muted mb-2">
             No {filter === 'all' ? '' : `${followUpLabels[filter as FollowUpStatus].toLowerCase()} `}
             requests yet
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-adm-subtle">
             Submissions from /courses/{courseSlug} will appear here.
           </p>
         </div>
@@ -208,11 +202,21 @@ export default function CourseRequestsManager({
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: Math.min(index * 0.03, 0.3) }}
-                className="rounded-lg bg-gradient-to-br from-[#0a0a0a] to-black border border-[#1a1a1a] hover:border-[#FFB829]/30 transition-colors"
+                className="rounded-lg bg-adm-surface border border-adm-line hover:border-adm-accent/30 transition-colors"
               >
-                <button
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-expanded={isExpanded}
                   onClick={() => setExpandedId(isExpanded ? null : req.id)}
-                  className="w-full p-4 sm:p-5 text-left"
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setExpandedId(isExpanded ? null : req.id);
+                    }
+                  }}
+                  className="w-full cursor-pointer p-4 sm:p-5 text-left"
                 >
                   {/* Mobile: header row + 2-col metadata grid */}
                   <div className="space-y-3.5 sm:hidden">
@@ -221,45 +225,45 @@ export default function CourseRequestsManager({
                         <p className="font-semibold leading-tight truncate">
                           {fullName}
                         </p>
-                        <p className="text-xs text-gray-400 truncate mt-0.5">
+                        <p className="text-xs text-adm-muted truncate mt-0.5">
                           {req.email}
                         </p>
                       </div>
                       <ChevronDown
-                        className={`w-4 h-4 text-gray-400 shrink-0 mt-1 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
+                        className={`w-4 h-4 text-adm-muted shrink-0 mt-1 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
                       />
                     </div>
                     {/* Asset is the lead's #1 signal — what they asked for —
                         so it gets a full-width row with the brand yellow. */}
-                    <div className="rounded-md bg-[#FFB829]/10 px-3 py-2 border border-[#FFB829]/20">
-                      <p className="text-[10px] uppercase tracking-[0.12em] text-[#FFB829]/70">
+                    <div className="rounded-md bg-adm-accent/10 px-3 py-2 border border-adm-accent/20">
+                      <p className="text-[10px] uppercase tracking-[0.12em] text-adm-accent-ink/70">
                         Asset chosen
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold text-[#FFB829] truncate">
+                      <p className="mt-0.5 text-sm font-semibold text-adm-accent-ink truncate">
                         {assetLabel}
                       </p>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-3">
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-adm-subtle">
                           Phone
                         </p>
                         {req.phone ? (
                           <a
                             href={`tel:${req.phone}`}
                             onClick={(e) => e.stopPropagation()}
-                            className="mt-0.5 block text-sm font-semibold text-[#FFB829] hover:underline truncate"
+                            className="mt-0.5 block text-sm font-semibold text-adm-accent-ink hover:underline truncate"
                           >
                             {req.phone}
                           </a>
                         ) : (
-                          <p className="mt-0.5 text-sm font-semibold text-gray-500">
+                          <p className="mt-0.5 text-sm font-semibold text-adm-subtle">
                             —
                           </p>
                         )}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-adm-subtle">
                           Submitted
                         </p>
                         <p className="mt-0.5 text-sm font-semibold truncate">
@@ -267,7 +271,7 @@ export default function CourseRequestsManager({
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-adm-subtle">
                           Email
                         </p>
                         <div className="mt-0.5 text-sm">
@@ -278,14 +282,12 @@ export default function CourseRequestsManager({
                         </div>
                       </div>
                       <div>
-                        <p className="text-[10px] uppercase tracking-[0.12em] text-gray-500">
+                        <p className="text-[10px] uppercase tracking-[0.12em] text-adm-subtle">
                           Status
                         </p>
-                        <span
-                          className={`mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${followUpColors[req.follow_up_status]}`}
-                        >
-                          {followUpLabels[req.follow_up_status]}
-                        </span>
+                        <div className="mt-1">
+                          <StatusSwitch value={req.follow_up_status} busy={updatingId === req.id} onChange={(st) => updateFollowUp(req.id, st)} />
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -294,63 +296,54 @@ export default function CourseRequestsManager({
                   <div className="hidden sm:grid sm:grid-cols-12 gap-3 items-center">
                     <div className="sm:col-span-3">
                       <p className="font-semibold truncate">{fullName}</p>
-                      <p className="text-xs text-gray-400 truncate">
+                      <p className="text-xs text-adm-muted truncate">
                         {req.email}
                       </p>
                     </div>
 
-                    <div className="sm:col-span-3 text-xs">
-                      <p className="text-gray-500">Asset chosen</p>
-                      <p className="font-semibold text-[#FFB829] truncate">
+                    <div className="sm:col-span-2 text-xs">
+                      <p className="text-adm-subtle">Asset chosen</p>
+                      <p className="font-semibold text-adm-accent-ink truncate">
                         {assetLabel}
                       </p>
                     </div>
 
                     <div className="sm:col-span-2 text-xs">
-                      <p className="text-gray-500">Phone</p>
+                      <p className="text-adm-subtle">Phone</p>
                       {req.phone ? (
                         <a
                           href={`tel:${req.phone}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="font-semibold text-[#FFB829] hover:underline truncate block"
+                          className="font-semibold text-adm-accent-ink hover:underline truncate block"
                         >
                           {req.phone}
                         </a>
                       ) : (
-                        <p className="font-semibold text-gray-500">—</p>
+                        <p className="font-semibold text-adm-subtle">—</p>
                       )}
                     </div>
 
                     <div className="sm:col-span-2 text-xs">
-                      <p className="text-gray-500">Submitted</p>
+                      <p className="text-adm-subtle">Submitted</p>
                       <p className="font-semibold">
                         {formatDateShort(req.created_at)}
                       </p>
                     </div>
 
-                    <div className="sm:col-span-1">
-                      <span
-                        className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide border ${followUpColors[req.follow_up_status]}`}
-                      >
-                        {followUpLabels[req.follow_up_status]}
+                    <div className="sm:col-span-3 flex items-center justify-end gap-3">
+                      <StatusSwitch value={req.follow_up_status} busy={updatingId === req.id} onChange={(st) => updateFollowUp(req.id, st)} />
+                      <span className="text-adm-muted">
+                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                       </span>
                     </div>
-
-                    <div className="sm:col-span-1 flex justify-end text-gray-400">
-                      {isExpanded ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </div>
                   </div>
-                </button>
+                </div>
 
                 {isExpanded && (
                   <motion.div
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
-                    className="border-t border-[#1a1a1a] p-5 space-y-4"
+                    className="border-t border-adm-line p-5 space-y-4"
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <DetailItem
@@ -395,12 +388,12 @@ export default function CourseRequestsManager({
                         Rendered as a single labeled block since the address
                         reads as one mailing destination, not five separate
                         fields. */}
-                    <div className="rounded-md border border-[#1a1a1a] bg-black/40 p-3">
-                      <p className="flex items-center gap-1.5 text-xs text-gray-500 mb-1.5">
+                    <div className="rounded-md border border-adm-line bg-adm-raised p-3">
+                      <p className="flex items-center gap-1.5 text-xs text-adm-subtle mb-1.5">
                         <MapPin className="w-3.5 h-3.5" />
                         Shipping address
                       </p>
-                      <p className="text-sm leading-relaxed text-gray-200">
+                      <p className="text-sm leading-relaxed text-adm-text-2">
                         {req.shipping_street}
                         <br />
                         {req.shipping_city}, {req.shipping_state}{' '}
@@ -417,27 +410,6 @@ export default function CourseRequestsManager({
                       </div>
                     ) : null}
 
-                    <div className="flex flex-wrap gap-2 pt-2">
-                      {(['new', 'contacted', 'closed'] as FollowUpStatus[]).map(
-                        (status) => (
-                          <button
-                            key={status}
-                            onClick={() => updateFollowUp(req.id, status)}
-                            disabled={
-                              updatingId === req.id ||
-                              req.follow_up_status === status
-                            }
-                            className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-colors ${
-                              req.follow_up_status === status
-                                ? followUpColors[status]
-                                : 'bg-transparent text-gray-400 border-[#2a2a2a] hover:border-[#FFB829]/40 hover:text-white'
-                            } disabled:opacity-50 disabled:cursor-not-allowed`}
-                          >
-                            Mark {followUpLabels[status]}
-                          </button>
-                        ),
-                      )}
-                    </div>
                   </motion.div>
                 )}
               </motion.div>
@@ -466,8 +438,8 @@ function FilterPill({
       onClick={onClick}
       className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold tracking-wide transition-all ${
         active
-          ? 'bg-[#FFB829] text-black'
-          : 'text-gray-400 hover:bg-white/5 hover:text-white'
+          ? 'bg-adm-accent text-black'
+          : 'text-adm-muted hover:bg-white/5 hover:text-adm-text'
       } ${muted ? 'opacity-40' : ''}`}
     >
       {label}
@@ -502,7 +474,7 @@ function EmailStatus({
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 text-gray-400 font-semibold">
+    <span className="inline-flex items-center gap-1 text-adm-muted font-semibold">
       <Clock className="w-3.5 h-3.5" />
       Pending
     </span>
@@ -522,7 +494,7 @@ function DetailItem({
 }) {
   return (
     <div>
-      <p className="flex items-center gap-1.5 text-xs text-gray-500 mb-1">
+      <p className="flex items-center gap-1.5 text-xs text-adm-subtle mb-1">
         {icon}
         {label}
       </p>
@@ -531,14 +503,51 @@ function DetailItem({
           href={link}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 text-gray-200 hover:text-[#FFB829] transition-colors break-all"
+          className="inline-flex items-center gap-1 text-adm-text-2 hover:text-adm-accent-ink transition-colors break-all"
         >
           {value}
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       ) : (
-        <p className="text-gray-200 break-words">{value}</p>
+        <p className="text-adm-text-2 break-words">{value}</p>
       )}
+    </div>
+  );
+}
+
+/** Per-row status switch (New · Contacted · Closed); clicks don't toggle the row. */
+function StatusSwitch({
+  value,
+  busy,
+  onChange,
+}: {
+  value: FollowUpStatus;
+  busy: boolean;
+  onChange: (s: FollowUpStatus) => void;
+}) {
+  return (
+    <div
+      className="inline-flex rounded-full border border-adm-line bg-adm-raised p-0.5"
+      onClick={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      {(['new', 'contacted', 'closed'] as FollowUpStatus[]).map((st) => {
+        const active = value === st;
+        return (
+          <button
+            key={st}
+            type="button"
+            onClick={() => !active && onChange(st)}
+            disabled={busy}
+            aria-pressed={active}
+            className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+              active ? 'bg-adm-accent text-black' : 'text-adm-muted hover:text-adm-text'
+            } disabled:opacity-60`}
+          >
+            {followUpLabels[st]}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,73 +1,85 @@
-import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+
+import { Reveal } from "@/components/reveal";
 
 export function Hero() {
   return (
-    <section className="relative isolate w-full overflow-hidden bg-brand-black">
-      {/* Jaza — left flank, md+ (iPad and up). Smaller footprint at md, grows at lg/xl. */}
+    <section className="relative overflow-hidden bg-[#f8f8f6] text-ink">
+      {/* faint grid texture */}
       <div
         aria-hidden
-        className="pointer-events-none absolute bottom-0 left-0 hidden aspect-square w-[20%] max-w-[340px] md:block lg:w-[21%] xl:w-[22%]"
-      >
-        <Image
-          src="/about-the-form/Jaza%20no%20bg%20trimmed.png"
-          alt=""
-          fill
-          className="object-contain object-bottom object-left"
-          sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 21vw, (min-width: 768px) 20vw, 0px"
-          priority
-        />
-      </div>
+        className="pointer-events-none absolute inset-0 opacity-[0.035] [background-image:linear-gradient(to_right,black_1px,transparent_1px),linear-gradient(to_bottom,black_1px,transparent_1px)] [background-size:56px_56px]"
+      />
 
-      {/* Bela — right flank, md+ (iPad and up). object-cover so her image fills
-          the wrapper edge-to-edge (eliminates the small residual gap between
-          her body and the section line). */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-0 bottom-0 hidden aspect-square w-[20%] max-w-[340px] md:block lg:w-[21%] xl:w-[22%]"
-      >
-        <Image
-          src="/about-the-form/Bela%20no%20bg%20trimmed.png"
-          alt=""
-          fill
-          className="object-cover object-bottom object-right"
-          sizes="(min-width: 1280px) 22vw, (min-width: 1024px) 21vw, (min-width: 768px) 20vw, 0px"
-          priority
-        />
-      </div>
+      {/* gold light sweeps — top-left and bottom-right */}
+      <svg aria-hidden viewBox="0 0 600 400" preserveAspectRatio="none" className="pointer-events-none absolute -top-10 left-0 hidden h-[420px] w-[38%] md:block">
+        <defs>
+          <linearGradient id="hero-sweep-a" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#ffca26" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#ffca26" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M0 400 C 120 260, 300 120, 600 0 L 600 10 C 320 130, 140 270, 0 400 Z" fill="url(#hero-sweep-a)" />
+        <path d="M0 360 C 160 230, 330 110, 560 0" fill="none" stroke="#ffca26" strokeOpacity="0.35" strokeWidth="1.5" />
+        <path d="M0 400 C 140 250, 320 100, 600 0 L 0 0 Z" fill="#ffca26" fillOpacity="0.05" />
+      </svg>
+      <svg aria-hidden viewBox="0 0 600 400" preserveAspectRatio="none" className="pointer-events-none absolute right-0 -bottom-6 hidden h-[420px] w-[42%] md:block">
+        <defs>
+          <linearGradient id="hero-sweep-b" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#ffca26" stopOpacity="0" />
+            <stop offset="1" stopColor="#ffca26" stopOpacity="0.4" />
+          </linearGradient>
+        </defs>
+        <path d="M0 400 C 260 340, 460 220, 600 60 L 600 400 Z" fill="#ffca26" fillOpacity="0.06" />
+        <path d="M0 400 C 260 330, 460 210, 600 40 L 600 60 C 460 220, 260 340, 0 400 Z" fill="url(#hero-sweep-b)" />
+        <path d="M60 400 C 300 330, 480 230, 600 110" fill="none" stroke="#ffca26" strokeOpacity="0.4" strokeWidth="1.5" />
+      </svg>
 
-      <div className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 py-8 text-center md:py-10 lg:max-w-4xl lg:py-12">
-        <h1 className="font-heading text-[44px] leading-[1.05] font-black tracking-tight text-white md:text-5xl lg:text-[50px]">
-          DO YOU WANT TO
-          <br />
-          SCALE YOUR BUSINESS?
-        </h1>
-        <p className="font-heading mt-6 max-w-lg text-lg text-neutral-300 md:text-xl">
-          Learn from the team that has scaled a portfolio to over ₱150m+ in annual revenue
-        </p>
-        <Link
-          href="/partner-with-us"
-          className="mt-8 inline-flex items-center rounded-full bg-brand-yellow px-10 py-4 text-base font-black tracking-wider text-brand-black transition-transform hover:scale-[1.02] md:text-lg"
-        >
-          LEARN TO SCALE
-        </Link>
+      {/* bottom fade — off-white melts into the white section below, no seam */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28 bg-gradient-to-b from-transparent to-white" />
 
-        {/* Combined Jaza + Bela cutout — mobile only (below md). Negative bottom
-            margin absorbs the content div's bottom padding so the photo sits
-            flush against the section line. */}
-        <div
-          aria-hidden
-          className="relative mt-8 -mb-8 aspect-[7331/6191] w-full max-w-md md:hidden"
-        >
-          <Image
-            src="/about-the-form/JazaBela%20no%20bg%20trimmed.png"
-            alt=""
-            fill
-            className="object-contain object-bottom"
-            sizes="(max-width: 768px) 100vw, 0px"
-            priority
-          />
-        </div>
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-4 pt-10 text-center md:px-6 md:pt-24">
+        <Reveal>
+          <p className="text-[12px] font-bold tracking-[0.32em] text-ink md:text-[15px]">
+            MARKETING <span className="mx-2 text-gold">·</span> ADVERTISING <span className="mx-2 text-gold">·</span> SCALING
+          </p>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <h1 className="mt-7 max-w-[16ch] font-sans text-[46px] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl lg:text-[88px]">
+            Do you want to{" "}
+            <em className="relative inline-block not-italic text-gold">
+              scale
+              <svg aria-hidden viewBox="0 0 200 12" preserveAspectRatio="none" className="absolute -bottom-1 left-0 h-2.5 w-full text-gold">
+                <path d="M2 9 C 50 3, 120 3, 198 7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </em>{" "}
+            your business?
+          </h1>
+        </Reveal>
+        <Reveal delay={0.16}>
+          <p className="mx-auto mt-6 max-w-3xl text-[18px] leading-relaxed text-ink/65 md:text-[25px]">
+            Learn from the team that has scaled a portfolio to over{" "}
+            <span className="font-extrabold text-gold">₱150M+</span> in annual revenue.
+          </p>
+        </Reveal>
+        <Reveal delay={0.24}>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-6 pb-16 md:pb-24">
+            <Link
+              href="/partner-with-us"
+              className="group inline-flex items-center gap-3 rounded-full bg-gold px-11 py-4 text-[15px] font-bold tracking-[0.12em] text-ink shadow-[0_14px_36px_-12px_rgba(234,179,8,0.7)] transition hover:bg-ink hover:text-white"
+            >
+              LEARN TO SCALE
+              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" strokeWidth={2.5} />
+            </Link>
+            <a
+              href="#free-advance-marketing"
+              className="inline-flex items-center rounded-full border border-ink/40 bg-white px-12 py-4 text-[15px] font-bold tracking-[0.12em] text-ink transition hover:border-ink hover:bg-ink hover:text-white"
+            >
+              FREE RESOURCES
+            </a>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

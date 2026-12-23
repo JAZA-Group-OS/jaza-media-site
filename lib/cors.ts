@@ -14,6 +14,7 @@ const STATIC_ALLOWLIST = [
   'https://jazamedia.com',
   'https://www.jazamedia.com',
   'https://admin.jazamedia.com',
+  'https://book.jazamedia.com',
   // Hyphenated alias kept in case any old links / staging hostnames still
   // resolve to the site.
   'https://jaza-media.com',
@@ -24,6 +25,7 @@ const STATIC_ALLOWLIST = [
   'http://localhost:3001',
   'http://127.0.0.1:3000',
   'http://admin.localhost:3000',
+  'http://book.localhost:3000',
 ];
 
 function getAllowlist(): string[] {

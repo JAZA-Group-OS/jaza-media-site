@@ -9,6 +9,7 @@ import { writePrefill } from '@/lib/partner/booking-prefill';
 import { FunnelStepCard } from './funnel-step-card';
 import { RadioOptions } from './radio-options';
 import { FunnelTextInput } from './funnel-text-input';
+import { ReviewAnswers } from './review-answers';
 
 const STORAGE_KEY = 'partner-with-us:answers';
 
@@ -128,6 +129,7 @@ export function QualificationFunnel() {
   // Final-step submit guard: blocks double submits and drives the button's
   // busy state while the inquiry is being persisted.
   const [submitting, setSubmitting] = useState(false);
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   // Validation is keyed to the step it ran on. When stepFromUrl changes,
   // the derived `error` below becomes null automatically — no effect needed.
@@ -202,27 +204,12 @@ export function QualificationFunnel() {
     [],
   );
 
-  // Auto-advance on radio selection (matches acquisition.com flow). Wraps
-  // setAnswer and queues a step advance after a short delay so the user sees
-  // the radio dot fill before the slide. The clear-and-reschedule pattern
-  // means keyboard users arrowing through options don't trigger advance on
-  // every keypress — only when they pause on their choice.
+  // Choosing an option only records it; the user moves on with NEXT.
   const handleRadioChange = useCallback(
     (id: keyof Answers, value: string) => {
       setAnswer(id, value);
-      if (advanceTimerRef.current) {
-        clearTimeout(advanceTimerRef.current);
-      }
-      advanceTimerRef.current = setTimeout(() => {
-        // Defensive guard: all current radio questions are mid-funnel, but if
-        // a radio ever lands on the final step we still want manual submit.
-        if (stepFromUrl < TOTAL_STEPS) {
-          setDirection('forward');
-          router.push(`/partner-with-us?step=${stepFromUrl + 1}`);
-        }
-      }, 350);
     },
-    [setAnswer, router, stepFromUrl],
+    [setAnswer],
   );
 
   // Cancel any pending auto-advance when the step changes for any reason
@@ -362,15 +349,18 @@ export function QualificationFunnel() {
   const progressPercent = (stepFromUrl / TOTAL_STEPS) * 100;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-12 md:py-16">
+    <section className="relative overflow-hidden bg-[#FAF9F6] text-ink">
+    <div className="relative mx-auto w-full max-w-3xl px-4 py-12 md:py-16">
       <div className="flex flex-col items-center text-center">
-        <span className="inline-block rounded-md bg-brand-yellow px-5 py-1.5 font-heading text-sm font-black tracking-wider text-brand-black uppercase">
-          Step {stepFromUrl}
+        <span className="flex items-baseline gap-3 text-[11px] font-semibold tracking-[0.28em] text-ink/50 uppercase tabular-nums">
+          <span aria-hidden className="h-px w-8 self-center bg-gold-deep" />
+          Step
+          <span className="text-[15px] tracking-normal text-ink">{String(stepFromUrl).padStart(2, "0")}</span>
+          <span className="tracking-normal text-ink/35">/ {String(TOTAL_STEPS).padStart(2, "0")}</span>
+          <span aria-hidden className="h-px w-8 self-center bg-gold-deep" />
         </span>
-        <h1 className="mt-6 font-heading text-3xl leading-tight font-black tracking-tight text-brand-black md:text-5xl">
-          WE{' '}
-          <em className="font-black text-brand-yellow italic">SCALE</em>{' '}
-          GREAT COMPANIES.
+        <h1 className="mt-5 font-serif text-[40px] leading-[1.06] font-semibold tracking-[-0.03em] text-balance md:text-[56px]">
+          We <span className="text-gold-deep">scale</span> great companies.
         </h1>
       </div>
 
@@ -380,10 +370,10 @@ export function QualificationFunnel() {
         aria-valuemin={1}
         aria-valuemax={TOTAL_STEPS}
         aria-label={`Step ${stepFromUrl} of ${TOTAL_STEPS}`}
-        className="mt-8 h-2 w-full overflow-hidden rounded-full bg-neutral-200"
+        className="mt-10 h-1 w-full overflow-hidden rounded-full bg-black/10"
       >
         <div
-          className="h-full bg-brand-yellow transition-all duration-300 ease-out"
+          className="h-full bg-gold-deep transition-all duration-500 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
@@ -399,13 +389,13 @@ export function QualificationFunnel() {
           {stepFromUrl > 1 ? (
             <div
               aria-hidden
-              className="absolute inset-y-4 -left-2 right-2 -z-10 rounded-2xl border border-neutral-200 bg-white shadow-md"
+              className="absolute inset-y-4 -left-2 right-2 -z-10 rounded-3xl border border-black/5 bg-white/70"
             />
           ) : null}
           {stepFromUrl < TOTAL_STEPS ? (
             <div
               aria-hidden
-              className="absolute inset-y-4 left-2 -right-2 -z-10 rounded-2xl border border-neutral-200 bg-white shadow-md"
+              className="absolute inset-y-4 left-2 -right-2 -z-10 rounded-3xl border border-black/5 bg-white/70"
             />
           ) : null}
 
@@ -430,10 +420,28 @@ export function QualificationFunnel() {
               titleRef={titleRef}
               shakeKey={shakeKey}
               submitting={submitting}
+              onReview={() => setReviewOpen(true)}
             />
           </div>
         </div>
       </form>
+
+      {reviewOpen ? (
+        <ReviewAnswers
+          answers={answers}
+          submitting={submitting}
+          onClose={() => setReviewOpen(false)}
+          onEdit={(step) => {
+            setReviewOpen(false);
+            setDirection('backward');
+            router.push(`/partner-with-us?step=${step}`);
+          }}
+          onSubmit={() => {
+            setReviewOpen(false);
+            goNext();
+          }}
+        />
+      ) : null}
 
       {/* Screen-reader-only counter; sighted users get the same info from the
           STEP badge above and the visual progress bar. The progressbar above
@@ -443,9 +451,14 @@ export function QualificationFunnel() {
         Step {stepFromUrl} of {TOTAL_STEPS}
       </p>
 
-      <p className="mx-auto mt-8 max-w-2xl text-center text-xs leading-relaxed text-text-muted">
-        {DISCLAIMER}
-      </p>
+      <details className="group mx-auto mt-10 max-w-2xl text-center">
+        <summary className="mx-auto inline-flex cursor-pointer list-none items-center gap-2 rounded-md border border-black/10 bg-white px-4 py-1.5 text-[11px] tracking-[0.18em] text-ink/55 uppercase transition hover:border-black/25 hover:text-ink [&::-webkit-details-marker]:hidden">
+          Privacy &amp; consent
+          <span aria-hidden className="text-gold-deep transition-transform group-open:rotate-45">+</span>
+        </summary>
+        <p className="mt-4 text-[11px] leading-relaxed text-ink/45">{DISCLAIMER}</p>
+      </details>
     </div>
+    </section>
   );
 }

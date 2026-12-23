@@ -1,42 +1,44 @@
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Reveal } from "@/components/reveal";
+
+/** "Explode profit" call to action: the JAZA Media mark, headline and one button. */
 export function ExplodeProfitCta() {
   return (
-    <section className="relative overflow-hidden bg-white">
-      <div className="mx-auto w-full max-w-5xl px-4">
-        <div className="relative min-h-[440px] max-[374px]:min-h-[400px] md:min-h-[500px]">
-          <div className="pointer-events-none absolute -bottom-8 -left-6 z-0 h-[400px] w-[340px] max-[374px]:-left-8 max-[374px]:h-[340px] max-[374px]:w-[280px] sm:-left-2 sm:h-[460px] sm:w-[400px] md:-bottom-10 md:-left-4 md:h-[440px] md:w-[440px]">
-            <Image
-              src="/about-the-form/JazaBela no bg trimmed.png"
-              alt="Jaza Sarmiento and Bela Capistrano, founders of JAZA Media"
-              fill
-              sizes="(min-width: 768px) 440px, (min-width: 640px) 400px, (min-width: 375px) 340px, 280px"
-              className="object-contain object-bottom"
-              priority
-            />
+    <section className="relative overflow-hidden bg-ink pt-4 pb-8 text-white md:pt-5 md:pb-10">
+      <Reveal>
+        <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4 text-center md:flex-row md:justify-center md:gap-8 md:px-6 md:text-left">
+          <div className="relative size-16 shrink-0 rounded-full p-px ring-1 ring-gold/50 md:size-20">
+            <div className="relative size-full overflow-hidden rounded-full bg-black">
+              <Image src="/images/jaza-media-icon.png" alt="JAZA Media" fill sizes="80px" className="scale-[1.12] object-cover" />
+            </div>
           </div>
-          <div className="relative z-10 flex flex-col items-end pt-6 pb-10 text-right md:pt-6 md:pb-12 md:pr-40">
-            <h2 className="font-heading font-black uppercase leading-[0.95] text-brand-black">
-              <span className="block text-3xl max-[374px]:text-2xl sm:text-4xl md:text-4xl lg:text-5xl">
+
+          <div>
+            <h2 className="font-serif text-[30px] leading-[1.05] tracking-[-0.025em] text-balance sm:text-4xl lg:text-[44px]">
+              <span className="bg-gradient-to-b from-white via-white to-white/60 bg-clip-text text-transparent">
                 Want us to help you
-              </span>
-              <span className="mt-2 block text-4xl max-[374px]:text-3xl sm:text-5xl md:text-5xl lg:text-6xl">
-                Explode Profit?
-              </span>
+              </span>{" "}
+              <em className="bg-gradient-to-br from-[#fbe7a1] via-gold to-[#a97a1f] bg-clip-text pr-2 text-transparent">
+                explode profit?
+              </em>
             </h2>
-            <p className="mt-4 text-base text-brand-black max-[374px]:text-sm md:text-lg">
-              See how JAZA Media can help
+            <p className="mt-2 text-[14px] font-light tracking-wide text-white/60 md:text-base">
+              See how JAZA Media can help.
             </p>
-            <Link
-              href="/partner-with-us"
-              className="mt-3 inline-flex items-center rounded-full bg-brand-yellow px-8 py-3 font-heading text-base font-black uppercase tracking-wide text-brand-black transition-transform hover:scale-105 max-[374px]:px-6 max-[374px]:py-2.5 max-[374px]:text-xs md:mt-6 md:text-lg"
-            >
-              Learn More
-            </Link>
           </div>
+
+          <Link
+            href="/partner-with-us"
+            className="cta-breathe group inline-flex shrink-0 items-center gap-2.5 rounded-full bg-gold px-7 py-3 text-[12px] font-semibold tracking-[0.12em] text-ink transition hover:bg-white"
+          >
+            LEARN MORE
+            <ArrowRight className="cta-nudge size-4" />
+          </Link>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

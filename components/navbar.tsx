@@ -1,50 +1,55 @@
 import Link from "next/link";
 
+import { AboutBookingModal } from "@/components/book-a-call/about-booking-modal";
 import { MobileMenu } from "@/components/mobile-menu";
-import { NAV_LINKS, isInternalRoute } from "@/lib/site-nav";
+import { NavLinks } from "@/components/nav-links";
+import { NAV_LINKS } from "@/lib/site-nav";
 
-export function Navbar() {
+export function Navbar({ centered = false, hideActions = false }: { centered?: boolean; hideActions?: boolean }) {
+  const links = NAV_LINKS.filter((l) => l.href !== "/partner-with-us");
   return (
-    <header className="w-full bg-brand-black">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink text-white">
+      <div className="relative flex h-[72px] w-full items-center justify-between gap-4 px-5 md:px-10">
         <Link
-          href="/"
-          className="flex flex-col items-center leading-none"
-          aria-label="JAZA Media home"
+          href={hideActions ? "/book-a-call" : "/"}
+          aria-label={hideActions ? "JAZA Media booking" : "JAZA Media home"}
+          className={
+            centered
+              ? "absolute left-1/2 flex -translate-x-1/2 flex-col items-center leading-none"
+              : "ml-2 flex flex-col items-center leading-none md:ml-8"
+          }
         >
-          <span className="font-display text-3xl tracking-[0.15em] text-white md:text-4xl">
+          <span className="font-display text-[28px] tracking-[0.18em] text-white">
             JAZA
           </span>
-          <span className="-mt-1 font-heading text-xs font-bold tracking-[0.2em] text-brand-yellow">
+          <span className="mt-0.5 pl-[0.35em] text-[10px] font-semibold tracking-[0.35em] text-gold">
             MEDIA
           </span>
         </Link>
-        <nav className="hidden md:block">
-          <ul className="flex items-center gap-x-8 font-heading text-base font-medium text-white">
-            {NAV_LINKS.map((link) =>
-              isInternalRoute(link.href) ? (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="transition-colors hover:text-brand-yellow"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ) : (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="transition-colors hover:text-brand-yellow"
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              )
-            )}
-          </ul>
-        </nav>
-        <MobileMenu className="md:hidden" />
+        {centered ? null : (
+          <nav className={`hidden md:block ${hideActions ? "ml-auto md:mr-4" : ""}`} aria-label="Main">
+            {hideActions ? <AboutBookingModal /> : <NavLinks links={links} />}
+          </nav>
+        )}
+        <div className="flex items-center gap-3">
+          {!centered && !hideActions ? (
+            <Link
+              href="/book-a-call"
+              className="hidden rounded-full border border-white/70 px-5 py-2 text-sm font-medium text-white transition hover:bg-white hover:text-ink md:inline-flex"
+            >
+              Book a call
+            </Link>
+          ) : null}
+          {!centered && !hideActions ? (
+            <Link
+              href="/partner-with-us"
+              className="hidden rounded-full bg-gold px-5 py-2 text-sm font-semibold text-ink transition hover:bg-white hover:text-ink md:inline-flex"
+            >
+              Partner With Us
+            </Link>
+          ) : null}
+          <MobileMenu className="md:hidden" />
+        </div>
       </div>
     </header>
   );
