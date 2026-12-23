@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { AnnouncementBanner } from "@/components/announcement-banner";
 import { CopyrightBar } from "@/components/copyright-bar";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
     "How JAZA Media collects, uses, shares, and protects your personal information when you visit our website or use our services.",
 };
 
-const LAST_UPDATED = "May 3, 2026";
+const LAST_UPDATED = "December 23, 2026";
 const EFFECTIVE_DATE = "May 3, 2026";
 const CONTACT_EMAIL = "admin@jazamedia.com";
 
@@ -37,7 +38,7 @@ export default function PrivacyPage() {
             data-retention specifics, and any state/region-specific rights
             language (CCPA/CPRA, Colorado, EU/UK, etc.) before launch.
           */}
-          <div className="prose prose-neutral mt-8 max-w-none text-base leading-relaxed text-brand-black">
+          <div className="legal-copy mt-8 max-w-none text-base leading-relaxed text-brand-black">
             <p>
               JAZA Media (&ldquo;JAZA Media&rdquo;, &ldquo;we&rdquo;,
               &ldquo;us&rdquo;, or &ldquo;our&rdquo;) maintains this Privacy
@@ -99,6 +100,92 @@ export default function PrivacyPage() {
               <li>Monitor and optimize site performance</li>
               <li>Analyze traffic patterns</li>
             </ul>
+
+            <h3>Advertising click IDs</h3>
+            <p>
+              When you arrive on our website from an ad, the ad platform adds a
+              click identifier to the page address (for example
+              <code>gclid</code> from Google and YouTube, <code>fbclid</code>{" "}
+              from Meta, or <code>ttclid</code> from TikTok), along with
+              campaign tags. We keep this in your browser&rsquo;s local storage
+              for up to 90 days. If you later send us an enquiry, we store it
+              with your enquiry so we know which ad brought you to us.
+            </p>
+
+            <h2>Facebook, Instagram, Google and TikTok data</h2>
+            <p>
+              JAZA Media runs its own business software (our &ldquo;JAZA Media
+              app&rdquo;), which connects to Meta (Facebook and Instagram),
+              Google Ads and TikTok through their official APIs. We use it only
+              for Pages, Instagram accounts and ad accounts that we own or that
+              our clients have given us permission to manage. Through these
+              connections we:
+            </p>
+            <ul>
+              <li>
+                <strong>Publish and schedule posts</strong> on Facebook Pages and
+                Instagram accounts we manage, after the content has been
+                approved.
+              </li>
+              <li>
+                <strong>Read post and Page results</strong> (reach, engagement,
+                likes, comments and shares) to report them to the Page owner.
+              </li>
+              <li>
+                <strong>Read advertising results</strong> (spend, impressions,
+                clicks, leads, cost per result) for ad accounts we manage, to
+                report and improve campaign performance.
+              </li>
+              <li>
+                <strong>Receive leads</strong> that people submit through lead
+                forms or messages on Pages we manage (for example name, email,
+                phone number and form answers), so the business can reply to
+                them.
+              </li>
+              <li>
+                <strong>Report lead outcomes</strong> back to the ad platform
+                that brought the lead in (for example, that an enquiry became a
+                qualified lead or a customer), so it can show the ads to more
+                relevant people. Email addresses and phone numbers are hashed
+                (one-way encrypted, SHA-256) before they are sent.
+              </li>
+            </ul>
+            <p>
+              <strong>What we do not do.</strong> We do not sell this data. We do
+              not use it for any purpose other than the services above for the
+              Page or ad-account owner, and we do not combine it to build
+              profiles for unrelated advertising. We do not share it with anyone
+              other than the service providers that host and run our software
+              (for example our database and hosting providers), under
+              confidentiality and security obligations, or where the law
+              requires it.
+            </p>
+            <p>
+              <strong>Access tokens.</strong> The access tokens that let our app
+              act for a Page or ad account are stored encrypted on our servers,
+              are only used by our software, and are never shown to staff or
+              shared. Only authorised JAZA Media staff can use the features that
+              rely on them.
+            </p>
+            <p>
+              <strong>Retention.</strong> We keep platform data while we manage
+              the Page or ad account and for up to 12 months afterwards for
+              reporting, unless the owner asks us to delete it sooner. Leads are
+              kept in the business&rsquo;s customer records for as long as that
+              business needs them, or until a deletion request. When a Page or
+              account is disconnected, we delete its access tokens within 30
+              days.
+            </p>
+            <p>
+              <strong>Deleting your data.</strong> You can ask us to delete the
+              data our app holds about you at any time. See our{" "}
+              <Link href="/data-deletion">data deletion instructions</Link>.
+            </p>
+            <p>
+              Our use of information received from Meta, Google and TikTok
+              follows their platform terms and developer policies, including the
+              Meta Platform Terms and the Google API Services User Data Policy.
+            </p>
 
             <h2>How we use your personal information</h2>
             <p>We use your personal information to:</p>
@@ -237,7 +324,8 @@ export default function PrivacyPage() {
               </li>
               <li>
                 <strong>Right to delete:</strong> request deletion of personal
-                information we hold about you, subject to legal exceptions
+                information we hold about you, subject to legal exceptions (see{" "}
+                <Link href="/data-deletion">how to request deletion</Link>)
               </li>
               <li>
                 <strong>Right to correct:</strong> request correction of
@@ -270,6 +358,18 @@ export default function PrivacyPage() {
               Requests must include enough information for us to verify your
               identity. Authorized representatives may submit requests with
               proper verification.
+            </p>
+
+            <h2>Your rights in the Philippines</h2>
+            <p>
+              We process personal information in line with the Data Privacy Act
+              of 2012 (Republic Act No. 10173). As a data subject you have the
+              right to be informed, to access, to object, to erasure or
+              blocking, to rectification, to data portability, and to damages.
+              To exercise them, email{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>. You may
+              also file a complaint with the National Privacy Commission
+              (privacy.gov.ph).
             </p>
 
             <h2>Children&rsquo;s privacy</h2>

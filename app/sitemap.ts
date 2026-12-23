@@ -26,6 +26,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/book-a-call", changeFrequency: "monthly", priority: 0.7 },
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
     { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
+    { path: "/data-deletion", changeFrequency: "yearly", priority: 0.2 },
   ];
 
   const entries: MetadataRoute.Sitemap = staticPaths.map((p) => ({
