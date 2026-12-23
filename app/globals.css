@@ -201,3 +201,20 @@
     display: none;
   }
 }
+
+/*
+ * Legal pages (privacy, terms, data deletion). They were written for the
+ * Tailwind typography plugin's "prose" class, which this site doesn't install,
+ * so headings and lists rendered as plain run-on text. Meta reviews these
+ * pages, so they need to read clearly.
+ */
+.legal-copy h2 { margin-top: 2.5rem; font-size: 1.5rem; line-height: 1.25; font-weight: 700; }
+.legal-copy h3 { margin-top: 1.75rem; font-size: 1.125rem; font-weight: 700; }
+.legal-copy p { margin-top: 1rem; }
+.legal-copy ul, .legal-copy ol { margin-top: 1rem; padding-left: 1.5rem; }
+.legal-copy ul { list-style: disc; }
+.legal-copy ol { list-style: decimal; }
+.legal-copy li { margin-top: 0.4rem; }
+.legal-copy a { text-decoration: underline; text-underline-offset: 2px; }
+.legal-copy code { font-size: 0.9em; background: rgb(0 0 0 / 0.06); padding: 0.1em 0.35em; border-radius: 4px; }
+.legal-copy hr { margin: 2.5rem 0; border-color: rgb(0 0 0 / 0.15); }

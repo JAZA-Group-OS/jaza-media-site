@@ -40,7 +40,7 @@ export default function TermsPage() {
             statute-of-limitations period — before treating this page as
             reviewed.
           */}
-          <div className="prose prose-neutral mt-8 max-w-none text-base leading-relaxed text-brand-black">
+          <div className="legal-copy mt-8 max-w-none text-base leading-relaxed text-brand-black">
             <p>
               These Terms &amp; Conditions (the &ldquo;Agreement&rdquo;) govern
               your access to and use of the JAZA Media website, content, and
