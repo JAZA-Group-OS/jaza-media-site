@@ -26,6 +26,20 @@ export const PartnerInquirySchema = z.object({
   timeline: z.enum(['asap', 'next_month', 'just_exploring']).optional(),
   phone: z.string().trim().min(1, 'Phone is required').max(30),
   email: z.string().trim().email('Invalid email').max(254),
+  // Where the visitor came from (lib/attribution). Optional, never blocks a submission.
+  attribution: z
+    .object({
+      platform: z.enum(['meta', 'google', 'tiktok']).optional(),
+      clickId: z.string().trim().max(210).optional(),
+      adId: z.string().trim().max(100).optional(),
+      utmSource: z.string().trim().max(100).optional(),
+      utmMedium: z.string().trim().max(100).optional(),
+      utmCampaign: z.string().trim().max(100).optional(),
+      landingPage: z.string().trim().max(300).optional(),
+      capturedAt: z.number().optional(),
+    })
+    .optional()
+    .catch(undefined),
 });
 
 export type PartnerInquiryPayload = z.infer<typeof PartnerInquirySchema>;

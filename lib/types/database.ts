@@ -219,6 +219,13 @@ export interface PartnerInquiryInsert {
   follow_up_status?: FollowUpStatus;
   admin_notes?: string | null;
   source?: string;
+  ad_platform?: string | null;
+  ad_click_id?: string | null;
+  ad_id?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  landing_page?: string | null;
 }
 
 export interface PartnerInquiryUpdate {

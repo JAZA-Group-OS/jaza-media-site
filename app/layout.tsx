@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { GFS_Didot, Poppins, Inter, Instrument_Serif } from "next/font/google";
 import { getSiteBaseUrl } from "@/lib/site-url";
 import "./globals.css";
+import { Suspense } from "react";
+import AttributionCapture from "@/components/attribution-capture";
 import { SiteScrollDots } from "@/components/site-scroll-dots";
 
 const gfsDidot = GFS_Didot({
@@ -77,6 +79,10 @@ export default function RootLayout({
         className="min-h-screen bg-white text-brand-black font-sans"
         suppressHydrationWarning
       >
+        {/* Suspense: reading the address must not hold up the page. */}
+        <Suspense fallback={null}>
+          <AttributionCapture />
+        </Suspense>
         {children}
         <SiteScrollDots />
       </body>
