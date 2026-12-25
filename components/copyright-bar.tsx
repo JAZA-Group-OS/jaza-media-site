@@ -23,6 +23,12 @@ export function CopyrightBar() {
           <Link href="/terms" className="transition-colors hover:text-white">
             Terms &amp; Conditions
           </Link>
+          <span aria-hidden className="opacity-50">
+            ·
+          </span>
+          <Link href="/data-deletion" className="underline-offset-2 hover:underline">
+            Data Deletion
+          </Link>
         </div>
       </div>
     </div>
